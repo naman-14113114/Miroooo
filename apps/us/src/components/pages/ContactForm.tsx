@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { SupportActions } from './SupportActions';
 
 export function ContactForm() {
   const [formData, setFormData] = useState({
@@ -129,13 +130,7 @@ export function ContactForm() {
             </p>
 
             <div className="contact-pills-wrap">
-              <a className="contact-pill contact-pill--primary" href="mailto:support@trymiroooo.com">
-                <svg className="pill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                  <polyline points="22,6 12,13 2,6" />
-                </svg>
-                <span>support@trymiroooo.com</span>
-              </a>
+              <SupportActions onContactPage />
               <span className="contact-pill contact-pill--outline">
                 <svg className="pill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <circle cx="12" cy="12" r="10" />
@@ -163,20 +158,11 @@ export function ContactForm() {
               <div className="contact-hero-image-wrap">
                 <img
                   src="/assets/miroooo-x2-sonic-electric-toothbrush-sticky-add-to-cart.webp"
-                  alt="Miroooo Sonic Electric Toothbrushes Customer Care Support Desk"
+                  alt="Miroooo Sonic Electric Toothbrushes"
                   width={800}
                   height={1000}
                   loading="eager"
                 />
-              </div>
-              <div className="contact-hero-overlay-card">
-                <div className="contact-overlay-header">
-                  <svg className="contact-overlay-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
-                  </svg>
-                  <span className="contact-overlay-title">Support Desk</span>
-                </div>
-                <p className="contact-overlay-desc">Product guidance, order updates, and care support for your Miroooo brushes</p>
               </div>
             </div>
           </div>
@@ -192,7 +178,7 @@ export function ContactForm() {
               FAQ, help, and <em className="contact-em">social updates</em>
             </h2>
             <p className="contact-section-copy">
-              Explore our frequently asked questions for quick answers. For personalised assistance, use the contact form
+              Explore our frequently asked questions for quick answers. For personalized assistance, use the contact form
               below or stay connected with us on social media for updates and promotions.
             </p>
           </div>
@@ -290,7 +276,7 @@ export function ContactForm() {
       </section>
 
       {/* SECTION 3: CONTACT FORM SECTION */}
-      <section className="contact-form-section" id="contact-form" aria-labelledby="form-section-heading">
+      <section className="contact-form-section" id="contact-form" aria-labelledby="form-section-heading" tabIndex={-1}>
         <div className="contact-glow contact-glow--form" aria-hidden="true" />
 
         <div className="site-shell contact-form-grid">

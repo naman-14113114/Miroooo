@@ -360,10 +360,20 @@ img {
 }
 
 .model-option input,
+.model-option input[type="radio"],
 .goal-option input,
-.segmented-choice input {
-  position: absolute;
-  opacity: 0;
+.goal-option input[type="checkbox"],
+.segmented-choice input,
+.segmented-choice input[type="radio"],
+.switch-row input[type="checkbox"] {
+  position: absolute !important;
+  inset: 0;
+  width: 1px !important;
+  height: 1px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  opacity: 0 !important;
   pointer-events: none;
 }
 
@@ -375,7 +385,9 @@ img {
 }
 
 .model-option__media {
-  height: clamp(190px, 27vw, 310px);
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
   display: block;
   overflow: hidden;
   background: oklch(0.955 0.006 105);
@@ -384,12 +396,11 @@ img {
 .model-option__media img {
   width: 100%;
   height: 100%;
+  display: block;
   object-fit: cover;
-}
-
-.model-option:nth-child(2) .model-option__media img {
-  object-fit: contain;
-  padding: 12px;
+  object-position: center;
+  padding: 0;
+  margin: 0;
 }
 
 .model-option__copy {
@@ -1751,7 +1762,8 @@ img {
   }
 
   .model-option__media {
-    height: 240px;
+    aspect-ratio: 1 / 1;
+    height: auto;
   }
 
   .coach-product {
@@ -1939,11 +1951,14 @@ img {
   .model-option {
     display: grid;
     grid-template-columns: 120px minmax(0, 1fr);
-    align-items: center;
+    align-items: stretch;
   }
 
   .model-option__media {
-    height: 145px;
+    width: 100%;
+    height: 100%;
+    min-height: 124px;
+    aspect-ratio: auto;
   }
 
   .model-option__copy {

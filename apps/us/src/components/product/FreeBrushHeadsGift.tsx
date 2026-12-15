@@ -10,11 +10,17 @@ function Checkmark() {
 
 interface FreeBrushHeadsGiftProps {
   model?: 'X1' | 'X2' | 'WaterFlosser';
-  currency?: '£' | '$';
+  currency?: '$';
   onlyGiftCard?: boolean;
+  highlightHeading?: boolean;
 }
 
-export function FreeBrushHeadsGift({ model = 'X2', currency = '$', onlyGiftCard = false }: FreeBrushHeadsGiftProps) {
+export function FreeBrushHeadsGift({
+  model = 'X2',
+  currency = '$',
+  onlyGiftCard = false,
+  highlightHeading = false,
+}: FreeBrushHeadsGiftProps) {
   const isX1 = model === 'X1';
   const isFlosser = onlyGiftCard || model === 'WaterFlosser';
 
@@ -22,21 +28,21 @@ export function FreeBrushHeadsGift({ model = 'X2', currency = '$', onlyGiftCard 
     {
       id: 'travel-case',
       title: 'Luxury Travel Case',
-      regularPrice: currency === '£' ? '£20' : '$25',
+      regularPrice: '$31',
       image: '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-luxury-travel-case-lifestyle.webp',
       alt: 'Miroooo Luxury Travel Case',
     },
     {
       id: 'wall-dock',
       title: 'Wall-Mounted Dock',
-      regularPrice: currency === '£' ? '£9' : '$14',
+      regularPrice: '$15',
       image: '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-wall-mounted-dock-storage.webp',
       alt: 'Miroooo Wall-Mounted Dock',
     },
     {
       id: 'brush-heads',
       title: 'Free Brush Heads',
-      regularPrice: currency === '£' ? '£10' : '$10',
+      regularPrice: '$13',
       image: isX1
         ? '/assets_ref/x/gallery/miroooo-x1-replacement-brush-heads-beside-retail-carton.webp'
         : '/assets_ref/gifts/miroooo-x2-sonic-electric-toothbrush-free-replacement-brush-heads.webp',
@@ -48,7 +54,9 @@ export function FreeBrushHeadsGift({ model = 'X2', currency = '$', onlyGiftCard 
 
   return (
     <section className={styles.section} id="special-flash-sale-gifts" aria-labelledby="free-heads-title">
-      <h3 className={styles.heading} id="free-heads-title">{isX1 ? 'Black Friday Sale' : 'Black Friday Free Gifts'}</h3>
+      <h3 className={styles.heading} id="free-heads-title">
+        {highlightHeading ? <span className={styles.giftHeading}>Christmas Sale Free Gifts</span> : 'Christmas Sale'}
+      </h3>
 
       {isFlosser ? (
         <div className={styles.cardList}>
@@ -102,7 +110,7 @@ export function FreeBrushHeadsGift({ model = 'X2', currency = '$', onlyGiftCard 
         <>
           <div className={styles.valuePillWrap}>
             <p className={styles.valuePill}>
-              <span className={styles.valueAmount}>{currency === '£' ? '£39' : '$49'}</span>
+              <span className={styles.valueAmount}>$59</span>
               <span className={styles.valueText}>VALUE OF FREE GIFTS FOR TODAY ONLY</span>
             </p>
           </div>

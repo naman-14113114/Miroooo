@@ -38,11 +38,15 @@ for (const file of ukSource) {
   }
 }
 const products = read('apps/us/src/data/products.ts');
+const commerce = read('apps/us/src/lib/commerce.ts');
 const cart = read('apps/us/src/lib/cart.ts');
-for (const value of ["price: 91.15", "compareAt: 129.88", "compareAt: 184.23", "price: 169.10", "price: 234.07", "price: 10.0", "freeHeadsCount: 2"]) {
-  check(products.includes(value), `Current USD offer value: ${value}`);
+for (const value of ['US_BRUSH_PRICE', 'US_BRUSH_COMPARE_AT', 'US_PAIR_PRICE', 'US_TRIPLE_PRICE', 'US_HEADS_PRICE', 'freeHeadsCount: 2']) {
+  check(products.includes(value), `Current USD offer symbol: ${value}`);
 }
-for (const value of ['normalizeCartItems', 'cents(tier.promoPrice)', 'x1Count * cents(x1.price)', 'x2Count * cents(x2.price)']) {
+for (const value of ['US_BRUSH_PRICE = 85', 'US_BRUSH_COMPARE_AT = 169', 'US_HEADS_PRICE = 13', 'US_FREE_SHIPPING_THRESHOLD_CENTS = 5900']) {
+  check(commerce.includes(value), `Current USD commerce value: ${value}`);
+}
+for (const value of ['normalizeCartItems', 'Math.round(brushSubtotal * promoPercent) / 100', 'US_PAIR_PRICE', 'US_TRIPLE_PRICE']) {
   check(cart.includes(value), `Canonical cart rule: ${value}`);
 }
 const checkout = read('apps/us/src/app/api/checkout/prepare/route.ts');

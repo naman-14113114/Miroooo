@@ -21,7 +21,6 @@ const origins = new Set<string>([
 ]);
 const unavailable = (message = 'The live USD checkout could not be verified. Please try again. No order has been placed.') =>
   new CheckoutQuoteError('QUOTE_UNAVAILABLE', message);
-const pennies = (value: number) => Math.round((value + Number.EPSILON) * 100);
 const checkoutPath = /^\/(?:[A-Za-z0-9_%+=-]{128,1024}\/)?checkout(?:\/[a-f\d]{64})?\/?$/i;
 const sessionPath = /\/checkout\/[a-f\d]{64}\/?$/i;
 
@@ -44,6 +43,15 @@ function cookies(...headers: string[][]) {
   }
   jar.set('xp_currency', 'USD');
   return [...jar].map(([name, value]) => `${name}=${value}`).join('; ');
+}
+
+function extractSetCookies(response: Response): string[] {
+  const headersAny = response.headers as any;
+  if (typeof headersAny.getSetCookie === 'function') {
+    return headersAny.getSetCookie();
+  }
+  const single = response.headers.get('set-cookie');
+  return single ? [single] : [];
 }
 
 async function readCheckout(url: URL, cookie?: string) {
@@ -106,7 +114,6 @@ export function assertCheckoutOrderQuote(html: string, cart: ProviderLine[], _ex
   }
 }
 
-/** US-specific cart/session handling. The shared helper and UK behavior are unchanged. */
 export async function prepareUSCheckout({ cart, discountCode, expectedUSD, useBundle, attribution }: {
   cart: CartLine[]; discountCode: string; expectedUSD: number; useBundle: boolean;
   attribution: Record<string, unknown>;
@@ -120,8 +127,6 @@ export async function prepareUSCheckout({ cart, discountCode, expectedUSD, useBu
       line.variantId === XPAGE_VARIANTS.package_protection ||
       (line as any).variant_id === XPAGE_VARIANTS.package_protection
   );
-  // Ensure package protection is included in the backend quote verification and session creation when active,
-  // without needing to be visibly selected in the cart.
   const isProtectionActive = Boolean(attribution.packageProtection) && !isGiftCardOnlyCart;
   const effectiveCart = isProtectionActive && !hasProtection
     ? [
@@ -252,7 +257,7 @@ export async function prepareUSCheckout({ cart, discountCode, expectedUSD, useBu
     if (data.status !== 'success') throw unavailable();
     checkout = destination(data.checkout_url, targetOrigin);
     if (!sessionPath.test(checkout.pathname)) {
-      const page = await readCheckout(checkout, cookies(session.setCookieHeaders, response.headers.getSetCookie()));
+      const page = await readCheckout(checkout, cookies(session.setCookieHeaders, extractSetCookies(response)));
       // Keep XPage's signed handoff path. Removing its prefix loses currency/session context.
       if (!sessionPath.test(page.url.pathname)) throw unavailable();
       checkout = page.url;

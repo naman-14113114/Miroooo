@@ -1,5 +1,3 @@
-import { PRODUCTS } from './products';
-
 export interface HomeHeroData {
   kicker: string;
   titleWords: string[];
@@ -43,7 +41,7 @@ export interface FeatureSplitSectionData {
 export const HOME_HERO_DATA: HomeHeroData = {
   kicker: 'Electric Toothbrushes',
   titleWords: ['Brushing,', 'elevated', 'to ritual.'],
-  copy: 'Ultra-precise acoustic vibration, aerospace aluminium finish, and up to 90 days of battery life without bathroom clutter.',
+  copy: 'Ultra-precise acoustic vibration, aerospace aluminum finish, and up to 90 days of battery life without bathroom clutter.',
   ctaPrimaryText: 'Shop Miroooo X2',
   ctaPrimaryHref: '/products/miroooo-x2',
   ctaSecondaryText: 'Dental Care Quiz',
@@ -57,10 +55,10 @@ export const X2_FINISHES: ShowcaseProductFinish[] = [
     handle: 'miroooo-x2',
     name: 'Miroooo X2 Silver',
     color: 'Silver',
-    price: PRODUCTS['miroooo-x2'].price,
-    compareAt: PRODUCTS['miroooo-x2'].compareAt,
-    formattedPrice: PRODUCTS['miroooo-x2'].formattedPrice,
-    formattedCompareAt: PRODUCTS['miroooo-x2'].formattedCompareAt,
+    price: 85,
+    compareAt: 169,
+    formattedPrice: '$85',
+    formattedCompareAt: '$169',
     rating: 4.8,
     images: [
       '/assets/home/x2-finishes/Gemini_Generated_Image_k002qfk002qfk002.webp',
@@ -72,30 +70,30 @@ export const X2_FINISHES: ShowcaseProductFinish[] = [
     handle: 'miroooo-x2',
     name: 'Miroooo X2 Pink',
     color: 'Pink',
-    price: PRODUCTS['miroooo-x2'].price,
-    compareAt: PRODUCTS['miroooo-x2'].compareAt,
-    formattedPrice: PRODUCTS['miroooo-x2'].formattedPrice,
-    formattedCompareAt: PRODUCTS['miroooo-x2'].formattedCompareAt,
+    price: 85,
+    compareAt: 169,
+    formattedPrice: '$85',
+    formattedCompareAt: '$169',
     rating: 4.9,
     images: [
       '/assets/home/x2-finishes/Gemini_Generated_Image_r1svq0r1svq0r1sv.webp',
       '/assets/home/x2-finishes/Gemini_Generated_Image_cma6ezcma6ezcma6.webp',
-      '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-pink-complete-set-packaging.webp',
+      '/assets/home/x2-finishes/miroooo-x2-pink-boxed-set.png',
     ],
   },
   {
     handle: 'miroooo-x2',
     name: 'Miroooo X2 Grey',
     color: 'Grey',
-    price: PRODUCTS['miroooo-x2'].price,
-    compareAt: PRODUCTS['miroooo-x2'].compareAt,
-    formattedPrice: PRODUCTS['miroooo-x2'].formattedPrice,
-    formattedCompareAt: PRODUCTS['miroooo-x2'].formattedCompareAt,
+    price: 85,
+    compareAt: 169,
+    formattedPrice: '$85',
+    formattedCompareAt: '$169',
     rating: 4.9,
     images: [
       '/assets/home/x2-finishes/Gemini_Generated_Image_qy5r2pqy5r2pqy5r.webp',
       '/assets/home/x2-finishes/Gemini_Generated_Image_n0w0xjn0w0xjn0w0.webp',
-      '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-grey-complete-set-packaging.webp',
+      '/assets/home/x2-finishes/miroooo-x2-grey-boxed-set.png',
     ],
   },
 ];
@@ -105,10 +103,10 @@ export const X1_FINISHES: ShowcaseProductFinish[] = [
     handle: 'miroooo-x',
     name: 'Miroooo X1 Pink',
     color: 'Pink',
-    price: PRODUCTS['miroooo-x'].price,
-    compareAt: PRODUCTS['miroooo-x'].compareAt,
-    formattedPrice: PRODUCTS['miroooo-x'].formattedPrice,
-    formattedCompareAt: PRODUCTS['miroooo-x'].formattedCompareAt,
+    price: 85,
+    compareAt: 169,
+    formattedPrice: '$85',
+    formattedCompareAt: '$169',
     rating: 4.8,
     images: [
       '/gallery_orig/RoseGold-color-1.jpg',
@@ -120,10 +118,10 @@ export const X1_FINISHES: ShowcaseProductFinish[] = [
     handle: 'miroooo-x',
     name: 'Miroooo X1 Grey',
     color: 'Grey',
-    price: PRODUCTS['miroooo-x'].price,
-    compareAt: PRODUCTS['miroooo-x'].compareAt,
-    formattedPrice: PRODUCTS['miroooo-x'].formattedPrice,
-    formattedCompareAt: PRODUCTS['miroooo-x'].formattedCompareAt,
+    price: 85,
+    compareAt: 169,
+    formattedPrice: '$85',
+    formattedCompareAt: '$169',
     rating: 4.5,
     images: [
       '/gallery_orig/Grey-color-8.jpg',
@@ -135,10 +133,10 @@ export const X1_FINISHES: ShowcaseProductFinish[] = [
     handle: 'miroooo-x',
     name: 'Miroooo X1 Silver',
     color: 'Silver',
-    price: PRODUCTS['miroooo-x'].price,
-    compareAt: PRODUCTS['miroooo-x'].compareAt,
-    formattedPrice: PRODUCTS['miroooo-x'].formattedPrice,
-    formattedCompareAt: PRODUCTS['miroooo-x'].formattedCompareAt,
+    price: 85,
+    compareAt: 169,
+    formattedPrice: '$85',
+    formattedCompareAt: '$169',
     rating: 4.4,
     images: [
       '/gallery_orig/Silver-color-1.jpg',
@@ -152,7 +150,7 @@ export const X2_FEATURE_SECTION: FeatureSplitSectionData = {
   id: 'x2-showcase',
   kicker: 'Miroooo X2 Flagship',
   heading: 'Precision. Without The Noise.',
-  lead: 'Engineered for deep plaque removal with ultra-lightweight aerospace aluminium, travel-ready protection, and up to 90 days on a single charge.',
+  lead: 'Engineered for deep plaque removal with ultra-lightweight aerospace aluminum, travel-ready protection, and up to 90 days on a single charge.',
   ctaText: 'Shop Miroooo X2',
   ctaHref: '/products/miroooo-x2',
   videoSrc: '/assets_ref/x2/vbj9qc-h264-hd.mp4',
@@ -161,7 +159,7 @@ export const X2_FEATURE_SECTION: FeatureSplitSectionData = {
   points: [
     {
       title: 'Ultra Lightweight',
-      description: '51g unibody aerospace aluminium chassis for effortless, fatigue-free daily brushing.',
+      description: '51g unibody aerospace aluminum chassis for effortless, fatigue-free daily brushing.',
     },
     {
       title: 'Travel-Friendly',
@@ -173,7 +171,7 @@ export const X2_FEATURE_SECTION: FeatureSplitSectionData = {
     },
     {
       title: 'IPX7 Immersion Waterproof',
-      description: 'Fully submersible unibody aluminium chassis.',
+      description: 'Fully submersible unibody aluminum chassis.',
     },
   ],
 };
@@ -231,9 +229,9 @@ export const COMPARISON_ROWS = [
   },
   {
     feature: 'Chassis Material & Weight',
-    x2: '51g CNC Aerospace Anodized Aluminium',
-    x1: '51g CNC Aerospace Anodized Aluminium',
-    manual: 'Cheap moulded plastic (~35g)',
+    x2: '51g CNC Aerospace Anodized Aluminum',
+    x1: '51g CNC Aerospace Anodized Aluminum',
+    manual: 'Cheap molded plastic (~35g)',
   },
   {
     feature: 'Waterproofing',

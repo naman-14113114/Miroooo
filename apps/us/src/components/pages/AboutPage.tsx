@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { SupportActions } from './SupportActions';
 
 export function AboutPage() {
   return (
@@ -29,16 +30,44 @@ export function AboutPage() {
                 electric toothbrushes that combine acoustic innovation with minimalist design to make better brushing
                 effortless.
               </p>
+
+              {/* Clean Trust Signals */}
+              <div className="about-hero-pills">
+                <span className="about-hero-pill">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  40,000 VPM Precision
+                </span>
+                <span className="about-hero-pill">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  51g Aerospace Aluminum
+                </span>
+                <span className="about-hero-pill">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  90-Day USB-C Battery
+                </span>
+                <span className="about-hero-pill">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  2-Year US Warranty
+                </span>
+              </div>
             </div>
           </div>
         </header>
 
-        {/* SECTION 1: OUR TEAM (Video on Left, Text on Right) */}
+        {/* SECTION 1: OUR TEAM (Who We Are) */}
         <section className="about-section about-section--black" aria-labelledby="our-team-title">
           <div className="about-ambient-glow about-ambient-glow--1" aria-hidden="true" />
           <div className="about-shell">
             <div className="about-grid-split">
-              {/* Left: 1:1 Aspect Ratio HTML5 Video */}
+              {/* Left: 1:1 Aspect Ratio Video */}
               <div className="about-media-col reveal">
                 <div className="about-media-box">
                   <video
@@ -65,16 +94,19 @@ export function AboutPage() {
                 </h2>
                 <p className="about-copy">
                   Behind Miroooo is a dedicated collective of industrial designers, acoustic engineers, and oral care
-                  researchers. We don&apos;t just engineer toothbrushes — we use Miroooo every day. From fine-tuning our
-                  40,000 VPM acoustic motors to designing ultra-light aerospace aluminum handles, our team is united by
-                  one purpose: bringing quiet precision and lasting results to your morning and evening ritual.
+                  researchers. We don&apos;t just engineer toothbrushes — we use Miroooo every day.
+                </p>
+                <p className="about-copy">
+                  From fine-tuning our 40,000 VPM acoustic motors to designing ultra-light aerospace aluminum handles,
+                  our team is united by one purpose: bringing quiet precision and lasting results to your morning and
+                  evening ritual.
                 </p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* SECTION 2: OUR STORY & MISSION (Text on Left, Video on Right) */}
+        {/* SECTION 2: OUR STORY & MISSION (How We Started) */}
         <section className="about-section about-section--surface" aria-labelledby="our-story-title">
           <div className="about-ambient-glow about-ambient-glow--2" aria-hidden="true" />
           <div className="about-shell">
@@ -87,17 +119,19 @@ export function AboutPage() {
                 </h2>
                 <p className="about-copy">
                   The idea for Miroooo started with frustration over conventional electric toothbrushes — loud, bulky,
-                  aggressive, and dependent on frequent charging cords.
+                  aggressive on gums, and dependent on frequent charging cords.
                 </p>
                 <p className="about-copy">
                   We knew acoustic micro-vibration cleaning provided superior plaque removal, but available options
                   lacked refinement. So we redesigned the instrument from the ground up: 45° Bass sweeping action,
                   pressure-sensor feedback, 60-to-90-day cobalt cell endurance, and a balanced, featherlight grip.
-                  Today, thousands of customers around the world trust Miroooo for a calmer, more effective clean.
+                </p>
+                <p className="about-copy">
+                  Today, thousands of customers across the US trust Miroooo for a calmer, more effective clean.
                 </p>
               </div>
 
-              {/* Right: 1:1 Aspect Ratio HTML5 Video */}
+              {/* Right: 1:1 Aspect Ratio Team Video */}
               <div className="about-media-col reveal">
                 <div className="about-media-box">
                   <video
@@ -151,8 +185,8 @@ export function AboutPage() {
                 </div>
                 <h3 className="about-val-title">Tested for Precision</h3>
                 <p className="about-val-copy">
-                  Every Miroooo brush is rigorously tested with DuPont bristles and balanced acoustic vibration
-                  frequencies for safe enamel protection.
+                  Every Miroooo brush is rigorously tested with DuPont™ bristles and balanced acoustic vibration
+                  frequencies for safe enamel protection. Certified CE and IPX7 100% waterproof.
                 </p>
               </article>
 
@@ -175,11 +209,12 @@ export function AboutPage() {
                 </div>
                 <h3 className="about-val-title">Privacy First</h3>
                 <p className="about-val-copy">
-                  256-bit encrypted checkout and 100% secure payment handling.
+                  256-bit encrypted checkout and 100% secure payment handling. Customer information is handled
+                  strictly in accordance with applicable US privacy standards.
                 </p>
               </article>
 
-              {/* Value Card 3: Dedicated Support */}
+              {/* Value Card 3: 30-Day Risk-Free Trial */}
               <article className="about-val-card reveal">
                 <div className="about-card-icon-wrap" aria-hidden="true">
                   <svg
@@ -196,9 +231,10 @@ export function AboutPage() {
                     <polyline points="9 12 11 14 15 10" />
                   </svg>
                 </div>
-                <h3 className="about-val-title">Dedicated Support</h3>
+                <h3 className="about-val-title">30-Day Risk-Free Trial</h3>
                 <p className="about-val-copy">
-                  Our customer care team is ready to assist with any product questions or order support.
+                  Experience Miroooo at home for 30 days. If you don&apos;t love the calmer acoustic clean, reach out
+                  for support. Backed by our 2-Year US Warranty.
                 </p>
               </article>
             </div>
@@ -237,7 +273,7 @@ export function AboutPage() {
                 <div className="about-col-content">
                   <h3 className="about-col-title">Miroooo X1</h3>
                   <p className="about-col-desc">
-                    Ultra-light 51g aerospace aluminium unibody with 3 acoustic brushing modes and 60-day battery endurance.
+                    Ultra-light 51g aerospace aluminum unibody with 3 acoustic brushing modes and 60-day battery endurance.
                   </p>
                   <ul className="about-col-bullets">
                     <li>
@@ -250,7 +286,7 @@ export function AboutPage() {
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <polyline points="20 6 9 17 4 12" />
                       </svg>
-                      <span>51g Aerospace Aluminium</span>
+                      <span>51g Aerospace Aluminum</span>
                     </li>
                     <li>
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -262,7 +298,7 @@ export function AboutPage() {
                   <div className="about-col-footer">
                     <div className="about-col-price-stack">
                       <div className="about-col-price-row">
-                        <span className="about-col-price">From $69.00</span>
+                        <span className="about-col-price">From $85.00</span>
                       </div>
                     </div>
                     <div className="about-col-btn">
@@ -321,8 +357,8 @@ export function AboutPage() {
                   <div className="about-col-footer">
                     <div className="about-col-price-stack">
                       <div className="about-col-price-row">
-                        <span className="about-col-price">From $69.00</span>
-                        <span className="about-col-compare">$140.00</span>
+                        <span className="about-col-price">From $85.00</span>
+                        <span className="about-col-compare">$169.00</span>
                       </div>
                       <span className="about-col-deal-note">For today only, X2 at price of X1</span>
                     </div>
@@ -342,8 +378,8 @@ export function AboutPage() {
           </div>
         </section>
 
-        {/* SECTION 5: CUSTOMER SUPPORT (Centered Box) */}
-        <section className="about-section about-section--surface" aria-labelledby="support-title">
+        {/* SECTION 5: CUSTOMER SUPPORT & US BUSINESS ADDRESS (Centered Box) */}
+        <section className="about-section about-section--black" aria-labelledby="support-title">
           <div className="about-shell">
             <div className="about-support-container reveal">
               <div className="about-support-card">
@@ -351,25 +387,17 @@ export function AboutPage() {
                 <h2 id="support-title" className="about-section-title">
                   Customer Support
                 </h2>
-                <p className="about-copy" style={{ maxWidth: '620px', margin: '0 auto 24px' }}>
-                  We believe exceptional products require equally exceptional service. Our support team is here
+                <p className="about-copy" style={{ maxWidth: '620px', margin: '0 auto 16px' }}>
+                  We believe exceptional products require equally exceptional service. Our US-based support team is here
                   to assist with any questions about your brush, replacement heads, or orders.
                 </p>
 
+                <p className="about-address-text" style={{ fontSize: '0.875rem', color: '#666666', marginBottom: '24px' }}>
+                  <strong>Miroooo US:</strong> 131 Continental Dr Suite 305, Newark, DE 19713, USA
+                </p>
+
                 <div className="about-support-pills">
-                  <a className="about-contact-pill about-contact-pill--primary" href="mailto:support@trymiroooo.com">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      style={{ width: '16px', height: '16px' }}
-                    >
-                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                      <polyline points="22,6 12,13 2,6" />
-                    </svg>
-                    <span>support@trymiroooo.com</span>
-                  </a>
+                  <SupportActions />
 
                   <span className="about-contact-pill about-contact-pill--outline">
                     <svg

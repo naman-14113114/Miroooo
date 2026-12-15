@@ -1,5 +1,16 @@
-import { HEADS_COMPARE_PRICE, HEADS_PACK_PRICE, isBrushHeads, shippingPence } from './commerce';
 import { PRODUCTS } from '@/data/products';
+import {
+  headsComparePrice,
+  headsUnitPrice,
+  isBrushHeads,
+  shippingPence,
+  US_BRUSH_COMPARE_AT,
+  US_PAIR_PRICE,
+  US_TRIPLE_PRICE,
+} from './commerce';
+import { formatGBP, formatPriceAmount, formatUSD } from './money';
+
+export { formatGBP, formatPriceAmount, formatUSD };
 
 export interface CartItem {
   id: string; // unique item id e.g. "miroooo-x2-Pink-0" or "miroooo-x2:Pink"
@@ -8,6 +19,7 @@ export interface CartItem {
   variantId: string;
   title: string;
   subtitle?: string;
+  purchaseOption?: string;
   color: 'Grey' | 'Pink' | 'Silver' | 'Default' | string;
   quantity: number;
   unitPrice: number;
@@ -48,7 +60,40 @@ export interface CartTotals {
 
 export const VALID_PROMO_CODES = ['MIROOOO', 'MIROOOO10', 'BLACKFRIDAY10'];
 
-const UK_HANDLE_ALIASES: Record<string, string> = {
+export function secondBrushOfferDetails() {
+  const compareAt = US_BRUSH_COMPARE_AT;
+  const secondPrice = 75;
+  return {
+    firstPrice: 85,
+    secondPrice,
+    savings: 10,
+    compareAt,
+    comparePercent: Math.round((1 - secondPrice / compareAt) * 100),
+  };
+}
+
+export function brushPromoPercent(code: string) {
+  const normalized = code.trim().toUpperCase();
+  return VALID_PROMO_CODES.includes(normalized) ? 10 : 0;
+}
+
+export function knownPromoCode(code: string) {
+  return brushPromoPercent(code) > 0;
+}
+
+export function x2HeadsPurchaseOption(line: Pick<CartItem, 'purchaseOption' | 'title'>) {
+  return line.purchaseOption || (/subscription|heads plan/i.test(line.title) ? 'subscription'
+    : /6 packs/i.test(line.title) ? 'onetime-6'
+    : /3 packs/i.test(line.title) ? 'onetime-3'
+    : /1 packs?/i.test(line.title) ? 'onetime-1' : 'standard');
+}
+
+export function minimumCartQuantity(item?: Pick<CartItem, 'productHandle' | 'purchaseOption' | 'title'>) {
+  void item;
+  return 1;
+}
+
+const HANDLE_ALIASES: Record<string, string> = {
   'miroooo-x1': 'miroooo-x',
   'miroooo-x': 'miroooo-x',
   'x1': 'miroooo-x',
@@ -81,7 +126,10 @@ const UK_HANDLE_ALIASES: Record<string, string> = {
   'shipping-protection': 'miroooo-package-protection',
   'a2f6dfa1-50ae-46c9-a88e-fdb563e124a2': 'miroooo-package-protection',
   'miroooo-water-flosser': 'miroooo-water-flosser',
+  'miroooo_water_flosser': 'miroooo-water-flosser',
   'water-flosser': 'miroooo-water-flosser',
+  'water_flosser': 'miroooo-water-flosser',
+  'water-flosser-dental-flosser-s': 'miroooo-water-flosser',
   'flosser': 'miroooo-water-flosser',
   'a2f69a15-e357-403b-a11c-b3912eb49b1d': 'miroooo-water-flosser',
   '1000000675113473': 'miroooo-x',
@@ -93,20 +141,31 @@ const UK_HANDLE_ALIASES: Record<string, string> = {
   '1000000675113476': 'x1-charger',
 };
 
-/** Rebuild every cart line from the UK catalogue. Stored/requested prices are never trusted. */
+/** Rebuild every cart line from the US catalogue. Stored/requested prices are never trusted. */
 export function normalizeCartItems(raw: unknown, strict = false): CartItem[] {
   if (!Array.isArray(raw)) return [];
-  return raw.flatMap((value, index): CartItem[] => {
+  const normalized = raw.flatMap((value, index): CartItem[] => {
     if (!value || typeof value !== 'object') return [];
     const line = value as Partial<CartItem>;
     const rawHandle = String(line.productHandle || line.productId || '');
-    const resolvedHandle = UK_HANDLE_ALIASES[rawHandle.toLowerCase()] || rawHandle;
+    const resolvedHandle = HANDLE_ALIASES[rawHandle.toLowerCase()] || rawHandle;
+    if (resolvedHandle === 'miroooo-water-flosser') {
+      if (strict) throw new Error('An item in your cart is no longer available. Please remove it.');
+      return [];
+    }
     if (
       line.isFree ||
       /(?:^|:)free(?:$|:)/i.test(String(line.id || '')) ||
-      String(line.id || '').startsWith('gift-') ||
-      ((rawHandle === 'miroooo-gift-card' || rawHandle === 'gift-card') && !strict)
+      String(line.id || '').startsWith('gift-')
     ) {
+      return [];
+    }
+    if (
+      (resolvedHandle === 'miroooo-x1-heads' || resolvedHandle === 'miroooo-x2-heads') &&
+      (('purchaseOption' in line && line.purchaseOption === 'subscription') ||
+        /subscription|heads plan/i.test(String(line.title || '')))
+    ) {
+      if (strict) throw new Error('Replacement heads are available as a one-time purchase. Please add a pack to your cart.');
       return [];
     }
     const product = PRODUCTS[resolvedHandle];
@@ -122,10 +181,14 @@ export function normalizeCartItems(raw: unknown, strict = false): CartItem[] {
       if (strict) throw new Error('Invalid checkout variant.');
       return [];
     }
+    if (variant.available === false) {
+      if (strict) throw new Error(`${product.name} (${variant.color}) is sold out. Please choose another color.`);
+      return [];
+    }
     const isBrush = product.handle === 'miroooo-x' || product.handle === 'miroooo-x2';
     const isHeads = isBrushHeads(product.handle);
-    if (isHeads && (('purchaseOption' in line && line.purchaseOption === 'subscription') || /subscription|heads plan/i.test(String(line.title || '')))) {
-      if (strict) throw new Error('Invalid checkout: replacement heads are available as a one-time purchase.');
+    if (isHeads && line.purchaseOption && !['standard', 'onetime-1', 'onetime-3', 'onetime-6'].includes(line.purchaseOption)) {
+      if (strict) throw new Error('Please select your brush-head pack again.');
       return [];
     }
 
@@ -134,22 +197,29 @@ export function normalizeCartItems(raw: unknown, strict = false): CartItem[] {
       productHandle: product.handle,
       productId: product.plusBaseProductId,
       variantId: variant.id,
-      title: isHeads ? `Miroooo ${product.model}` : (isBrush ? `${product.name} (${variant.color})` : product.name),
-      subtitle: isHeads ? 'DuPont precision replacement heads' : product.subtitle,
+      title: isHeads ? `Miroooo ${product.model} (${quantity} ${quantity === 1 ? 'Pack' : 'Packs'})` : (isBrush ? `${product.name} (${variant.color})` : product.name),
+      subtitle: isHeads ? `${quantity * 2} brush heads` : product.subtitle,
+      ...(isHeads ? { purchaseOption: 'standard' } : {}),
       color: variant.color,
       quantity,
-      unitPrice: isHeads ? HEADS_PACK_PRICE : (variant.price ?? product.price),
-      comparePrice: isHeads ? HEADS_COMPARE_PRICE : (variant.compareAt ?? product.compareAt),
+      unitPrice: isHeads ? headsUnitPrice(quantity) : (variant.price ?? product.price),
+      comparePrice: isHeads ? headsComparePrice() : (variant.compareAt ?? product.compareAt),
       image: variant.image,
       url: `/products/${product.handle}${isBrush ? `?color=${variant.color}` : ''}`,
     }];
   });
+  const quantities = new Map<string, number>();
+  const withBrush = normalized.some(item => item.productHandle === 'miroooo-x' || item.productHandle === 'miroooo-x2');
+  for (const item of normalized) if (isBrushHeads(item.productHandle)) {
+    quantities.set(item.productHandle, (quantities.get(item.productHandle) || 0) + item.quantity);
+  }
+  return normalized.map(item => isBrushHeads(item.productHandle)
+    ? { ...item, unitPrice: headsUnitPrice(quantities.get(item.productHandle)!, withBrush) } : item);
 }
 
 export function calculateTotals(items: CartItem[], appliedPromoCodes: string[]): CartTotals {
   let x2Count = 0;
   let x1Count = 0;
-  let flosserCount = 0;
   let x2HeadsCount = 0;
   let x1HeadsCount = 0;
 
@@ -160,33 +230,25 @@ export function calculateTotals(items: CartItem[], appliedPromoCodes: string[]):
   let x1ItemSubtotal = 0;
   let x2ItemCompare = 0;
   let x1ItemCompare = 0;
-  let flosserItemCompare = 0;
 
   items.forEach((item) => {
     const qty = item.quantity || 1;
     if (item.productHandle === 'miroooo-x2') {
       x2Count += qty;
-      x2ItemSubtotal += (item.unitPrice || 69) * qty;
-      x2ItemCompare += (item.comparePrice || 139) * qty;
-    }
-    else if (item.productHandle === 'miroooo-x') {
+      x2ItemSubtotal += (item.unitPrice || PRODUCTS[item.productHandle].price) * qty;
+      x2ItemCompare += (item.comparePrice || US_BRUSH_COMPARE_AT) * qty;
+    } else if (item.productHandle === 'miroooo-x') {
       x1Count += qty;
-      x1ItemSubtotal += (item.unitPrice || 69) * qty;
-      x1ItemCompare += (item.comparePrice || 139) * qty;
-    }
-    else if (item.productHandle === 'miroooo-water-flosser') {
-      flosserCount += qty;
-      otherItemsQty += qty;
-      const effectiveUnitPrice = item.unitPrice || 69.0;
-      otherItemsSubtotal += effectiveUnitPrice * qty;
-      flosserItemCompare += (item.comparePrice || 139.0) * qty;
-    }
-    else if (item.productHandle === 'miroooo-x2-heads') x2HeadsCount += qty;
-    else if (item.productHandle === 'miroooo-x1-heads') x1HeadsCount += qty;
-    else {
+      x1ItemSubtotal += (item.unitPrice || PRODUCTS[item.productHandle].price) * qty;
+      x1ItemCompare += (item.comparePrice || US_BRUSH_COMPARE_AT) * qty;
+    } else if (item.productHandle === 'miroooo-x2-heads') {
+      x2HeadsCount += qty;
+    } else if (item.productHandle === 'miroooo-x1-heads') {
+      x1HeadsCount += qty;
+    } else {
       otherItemsQty += qty;
       const isPackageProtection = item.productHandle === 'miroooo-package-protection';
-      const effectiveUnitPrice = isPackageProtection ? 3 : (item.unitPrice || 0);
+      const effectiveUnitPrice = isPackageProtection ? PRODUCTS['miroooo-package-protection'].price : (item.unitPrice || 0);
       otherItemsSubtotal += effectiveUnitPrice * qty;
       otherItemsCompareAt += ((item.comparePrice || (isPackageProtection ? 3 : item.unitPrice)) || 0) * qty;
     }
@@ -196,39 +258,32 @@ export function calculateTotals(items: CartItem[], appliedPromoCodes: string[]):
   const isX2 = x2Count > 0;
   const isX1 = x1Count > 0;
   const hasPaidHeads = x2HeadsCount > 0 || x1HeadsCount > 0;
-  const isHeadsOnly = hasPaidHeads && x2Count === 0 && x1Count === 0 && otherItemsQty === 0;
+  const isHeadsOnly = hasPaidHeads && x2Count === 0 && x1Count === 0;
 
-  const isX2Bundle = x1Count === 0 && (x2Count === 1 || x2Count === 2 || x2Count === 3);
-  const isX1Bundle = x2Count === 0 && (x1Count === 1 || x1Count === 2 || x1Count === 3);
+  const isX2Bundle = x1Count === 0 && x2Count >= 1 && x2Count <= 3;
+  const isX1Bundle = x2Count === 0 && x1Count >= 1 && x1Count <= 3;
 
-  // Reference prices come from the storefront catalogue.
-  const flosserCompare = flosserItemCompare || (flosserCount * 139.0);
-  const x2Compare = x2ItemCompare || (x2Count * 139);
-  const x1Compare = x1ItemCompare || (x1Count * 139);
-  const x2HeadsCompare = x2HeadsCount * HEADS_COMPARE_PRICE;
-  const x1HeadsCompare = x1HeadsCount * HEADS_COMPARE_PRICE;
-  const compareAt = flosserCompare + x2Compare + x1Compare + x2HeadsCompare + x1HeadsCompare + otherItemsCompareAt;
+  const x2Compare = x2ItemCompare || (x2Count * US_BRUSH_COMPARE_AT);
+  const x1Compare = x1ItemCompare || (x1Count * US_BRUSH_COMPARE_AT);
+  const x2HeadsCompare = x2HeadsCount * headsComparePrice();
+  const x1HeadsCompare = x1HeadsCount * headsComparePrice();
+  const compareAt = x2Compare + x1Compare + x2HeadsCompare + x1HeadsCompare + otherItemsCompareAt;
 
-  // Base savings on brushes (reference canonical: x1Count * 69, x2Count * 69)
-  const baseBrushCompareSavings = Math.max(0, (x2Compare - (x2Count === 1 ? x2ItemSubtotal : (x2Count === 2 ? 128 : (x2Count === 3 ? 177 : x2ItemSubtotal)))) + (x1Compare - (x1Count === 1 ? x1ItemSubtotal : (x1Count === 2 ? 128 : (x1Count === 3 ? 177 : x1ItemSubtotal)))));
+  const totalBrushes = x2Count + x1Count;
+  const mixedBrushes = x1Count > 0 && x2Count > 0;
+  const secondBrushSavingsAmount = 10;
 
   let x2BundlePromoDiscount = 0;
   let x2BundlePromoName = '';
-  let extraBrushHeadSets = 0;
+  const extraBrushHeadSets = 0;
 
   if (x1Count === 0) {
-    if (x2Count === 1) {
-      x2BundlePromoDiscount = 0;
-      x2BundlePromoName = '';
-      extraBrushHeadSets = 0;
-    } else if (x2Count === 2) {
-      x2BundlePromoDiscount = 10;
-      x2BundlePromoName = 'Buy 2 bundle (£10 extra saving)';
-      extraBrushHeadSets = 0;
+    if (x2Count === 2) {
+      x2BundlePromoDiscount = secondBrushSavingsAmount;
+      x2BundlePromoName = `2nd brush offer (${formatPriceAmount(secondBrushSavingsAmount)} saving)`;
     } else if (x2Count === 3) {
       x2BundlePromoDiscount = 30;
-      x2BundlePromoName = 'Buy 3 bundle (£30 extra saving)';
-      extraBrushHeadSets = 0;
+      x2BundlePromoName = `Buy 3 bundle (${formatPriceAmount(30)} extra saving)`;
     }
   }
 
@@ -238,72 +293,62 @@ export function calculateTotals(items: CartItem[], appliedPromoCodes: string[]):
 
   if (x2Count === 0) {
     if (x1Count === 1) {
-      x1BundleDiscount = 0;
-      x1BundlePromoName = '';
       extraX1BrushHeadSets = 1;
     } else if (x1Count === 2) {
-      x1BundleDiscount = 10;
-      x1BundlePromoName = 'Buy 2 bundle (£10 extra saving)';
+      x1BundleDiscount = secondBrushSavingsAmount;
+      x1BundlePromoName = `2nd brush offer (${formatPriceAmount(secondBrushSavingsAmount)} saving)`;
       extraX1BrushHeadSets = 2;
     } else if (x1Count === 3) {
       x1BundleDiscount = 30;
-      x1BundlePromoName = 'Buy 3 bundle (£30 extra saving)';
+      x1BundlePromoName = `Buy 3 bundle (${formatPriceAmount(30)} extra saving)`;
       extraX1BrushHeadSets = 3;
     }
   }
 
-  let giftsValue = 0;
-  let unlockedGiftsCount = 0;
-  let hasFreeGiftCard = false;
+  const mixedBrushBundleDiscount = mixedBrushes
+    ? (totalBrushes === 2 ? secondBrushSavingsAmount : totalBrushes === 3 ? 30 : 0)
+    : 0;
+  const mixedBrushPromoName = mixedBrushBundleDiscount > 0
+    ? (totalBrushes === 2
+      ? `2nd brush offer (${formatPriceAmount(secondBrushSavingsAmount)} saving)`
+      : `3-brush bundle (${formatPriceAmount(30)} saving)`)
+    : '';
 
-  // Toothbrushes do NOT unlock hasFreeGiftCard (only water flosser unlocks it if flosserCount > 0)
-  if (flosserCount > 0) {
-    giftsValue += 10;
-    unlockedGiftsCount += 1;
-    hasFreeGiftCard = true;
-  }
+  const unlockedGiftsCount = extraX1BrushHeadSets;
+  const giftsValue = extraX1BrushHeadSets * headsUnitPrice(1);
+  const hasFreeGiftCard = false;
 
-  if (extraBrushHeadSets > 0) {
-    giftsValue += extraBrushHeadSets * 10;
-    unlockedGiftsCount += extraBrushHeadSets;
-  }
-  if (extraX1BrushHeadSets > 0) {
-    giftsValue += extraX1BrushHeadSets * 10;
-    unlockedGiftsCount += extraX1BrushHeadSets;
-  }
-
-  const headsBundleCount = x1HeadsCount + x2HeadsCount;
-  const headsNet = headsBundleCount * HEADS_PACK_PRICE;
-  const headsBundleDiscount = x2HeadsCompare + x1HeadsCompare - headsNet;
+  const withBrush = isX1 || isX2;
+  const x2HeadsNet = x2HeadsCount * headsUnitPrice(x2HeadsCount, withBrush);
+  const x1HeadsNet = x1HeadsCount * headsUnitPrice(x1HeadsCount, withBrush);
+  const headsNet = x2HeadsNet + x1HeadsNet;
 
   const x2Net = x1Count === 0
-    ? (x2Count === 1 ? x2ItemSubtotal : (x2Count === 2 ? 128 : (x2Count === 3 ? 177 : Math.max(0, x2ItemSubtotal - x2BundlePromoDiscount))))
+    ? Math.max(0, x2ItemSubtotal - x2BundlePromoDiscount)
     : x2ItemSubtotal;
   const x1Net = x2Count === 0
-    ? (x1Count === 1 ? x1ItemSubtotal : (x1Count === 2 ? 128 : (x1Count === 3 ? 177 : Math.max(0, x1ItemSubtotal - x1BundleDiscount))))
+    ? (x1Count === 1 ? x1ItemSubtotal : (x1Count === 2 ? US_PAIR_PRICE : (x1Count === 3 ? US_TRIPLE_PRICE : Math.max(0, x1ItemSubtotal - x1BundleDiscount))))
     : x1ItemSubtotal;
-  const brushSubtotal = Math.max(0, x2Net + x1Net);
+  const brushSubtotal = Math.max(0, x2Net + x1Net - mixedBrushBundleDiscount);
   const subtotal = Math.max(0, brushSubtotal + headsNet + otherItemsSubtotal);
 
-  // Promo code MIROOOO10: 10% discount strictly on brush subtotal (heads excluded), rounded integer
-  const hasValidPromo = appliedPromoCodes.some((code) =>
-    VALID_PROMO_CODES.includes(code.toUpperCase().trim())
-  );
-  const promoDiscount = hasValidPromo ? Math.round(brushSubtotal * 0.1) : 0;
+  const codes = appliedPromoCodes.map(code => code.toUpperCase().trim());
+  const promoPercent = brushPromoPercent(codes.find(code => brushPromoPercent(code) > 0) || '');
+  const promoDiscount = promoPercent > 0 ? Math.round(brushSubtotal * promoPercent) / 100 : 0;
 
   const finalSubtotal = Math.max(0, Number((subtotal - promoDiscount).toFixed(2)));
-  const bundlePromoDiscount = x2BundlePromoDiscount > 0 ? x2BundlePromoDiscount : x1BundleDiscount > 0 ? x1BundleDiscount : isHeadsOnly && headsBundleDiscount > 0 ? headsBundleDiscount : 0;
-  const bundlePromoName = x2BundlePromoName || x1BundlePromoName || (isHeadsOnly && headsBundleDiscount > 0 ? `Buy ${headsBundleCount} heads bundle (£${headsBundleDiscount} extra saving)` : '');
-  const bundleSavings = baseBrushCompareSavings + (isHeadsOnly ? 0 : headsBundleDiscount);
-  const totalSavings = Number(
-    (bundleSavings + (isHeadsOnly ? headsBundleDiscount : x2BundlePromoDiscount + x1BundleDiscount) + giftsValue + promoDiscount).toFixed(2)
-  );
+  const bundlePromoDiscount = x2BundlePromoDiscount + x1BundleDiscount + mixedBrushBundleDiscount;
+  const bundlePromoName = bundlePromoDiscount
+    ? (mixedBrushPromoName || x2BundlePromoName || x1BundlePromoName || 'Brush bundle savings')
+    : '';
+  const bundleSavings = Math.max(0, compareAt - subtotal - bundlePromoDiscount);
+  const totalSavings = Number((bundleSavings + bundlePromoDiscount + giftsValue + promoDiscount).toFixed(2));
 
   const shipping = shippingPence(Math.round(finalSubtotal * 100)) / 100;
   return {
-    itemCount: totalQty,
     shipping,
     grandTotal: Number((finalSubtotal + shipping).toFixed(2)),
+    itemCount: totalQty,
     subtotal,
     compareAt,
     bundleSavings,
@@ -325,13 +370,7 @@ export function calculateTotals(items: CartItem[], appliedPromoCodes: string[]):
     x1Count,
     x2HeadsCount,
     x1HeadsCount,
-    // XPage's older multi-pack offers apply an additional discount. The standard cart
-    // uses the advertised £10 per pack for all quantities.
-    bundleEligible: isX2Bundle || isX1Bundle || (isHeadsOnly && headsBundleCount === 1),
+    bundleEligible: isX2Bundle || isX1Bundle || (isHeadsOnly && ((x1HeadsCount >= 1 && x1HeadsCount <= 3 && x2HeadsCount === 0) || (x2HeadsCount >= 1 && x2HeadsCount <= 3 && x1HeadsCount === 0))),
     hasFreeGiftCard,
   };
-}
-
-export function formatGBP(amount: number): string {
-  return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(Number(amount) || 0);
 }

@@ -151,7 +151,7 @@ export function ShippingInfoTooltip({
               color: isDark ? "rgba(255, 255, 255, 0.8)" : "#555555",
             }}
           >
-            This is the earliest date you can receive your order, but standard delivery transit is 7–20 business days. For more information, please visit our shipping policy page.
+            Tracked shipping is $2.99 below $59 after discounts and free from $59. Orders are processed within 1–3 business days. Standard tracked delivery takes 3–10 business days after dispatch. Tracking is provided after dispatch.
           </p>
         </div>
       )}

@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { PolicyPage } from "@/components/policies/PolicyPage";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | Miroooo UK",
+  title: "Privacy Policy | Miroooo US",
   description:
-    "Read the Miroooo UK Privacy Policy. Learn how we protect personal information in compliance with UK GDPR and Data Protection Act 2018.",
-  alternates: { canonical: "https://www.trymiroooo.com/policies/privacy-policy" },
+    "Read the Miroooo US Privacy Policy. Learn how personal information is collected, used, and protected.",
+  alternates: { canonical: "https://www.miroooo.us/policies/privacy-policy" },
 };
 
 export default function Page() {

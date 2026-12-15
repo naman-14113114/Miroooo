@@ -2,7 +2,6 @@
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { HEADS_COMPARE_PRICE, HEADS_DISCOUNT_PERCENT } from '@/lib/commerce';
 
 type CategoryFilter = 'all' | 'toothbrushes' | 'heads' | 'accessories';
 
@@ -22,7 +21,7 @@ interface CollectionProduct {
   buttonText: string;
 }
 
-const UK_COLLECTION_PRODUCTS: CollectionProduct[] = [
+const US_COLLECTION_PRODUCTS: CollectionProduct[] = [
   {
     id: 'miroooo-x2',
     handle: 'miroooo-x2',
@@ -30,11 +29,11 @@ const UK_COLLECTION_PRODUCTS: CollectionProduct[] = [
     category: 'toothbrushes',
     eyebrow: 'Flagship Pro',
     description: 'Dynamic 45° Bass-sweep oscillation, smart 360° red halo pressure ring guidance & 90-day battery life.',
-    price: '£69',
-    compareAt: '£139',
+    price: '$85',
+    compareAt: '$169',
     badge: '50% OFF',
     isSoldOut: false,
-    image: '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-silver-global-dental-innovation-award.webp',
+    image: '/assets_ref/x2/gallery/b6.webp',
     link: '/products/miroooo-x2',
     buttonText: 'Choose Miroooo X2',
   },
@@ -45,8 +44,8 @@ const UK_COLLECTION_PRODUCTS: CollectionProduct[] = [
     category: 'toothbrushes',
     eyebrow: 'The Essential',
     description: 'Ultra-precise 32,000 VPM acoustic sonic motor, 51g featherweight unibody & 60-day battery life.',
-    price: '£69',
-    compareAt: '£139',
+    price: '$85',
+    compareAt: '$169',
     badge: '50% OFF',
     isSoldOut: false,
     image: '/assets_ref/x/gallery/miroooo-x1-sonic-electric-toothbrush-silver-retail-packaging.webp',
@@ -60,9 +59,9 @@ const UK_COLLECTION_PRODUCTS: CollectionProduct[] = [
     category: 'heads',
     eyebrow: 'Replacement',
     description: 'DuPont™ precision rounded bristles engineered for 45° Bass sweep oscillating drive coupling.',
-    price: '£10',
-    compareAt: `£${HEADS_COMPARE_PRICE}`,
-    badge: `${HEADS_DISCOUNT_PERCENT}% OFF`,
+    price: '$13',
+    compareAt: '$16',
+    badge: '19% OFF',
     isSoldOut: false,
     image: '/assets_ref/x2/heads/B1.webp',
     link: '/products/miroooo-x2-heads',
@@ -75,9 +74,9 @@ const UK_COLLECTION_PRODUCTS: CollectionProduct[] = [
     category: 'heads',
     eyebrow: 'Replacement',
     description: 'Micro-diamond polished DuPont filaments protecting delicate enamel & gumline.',
-    price: '£10',
-    compareAt: `£${HEADS_COMPARE_PRICE}`,
-    badge: `${HEADS_DISCOUNT_PERCENT}% OFF`,
+    price: '$13',
+    compareAt: '$16',
+    badge: '19% OFF',
     isSoldOut: false,
     image: '/assets_ref/x/gallery/miroooo-x1-replacement-brush-heads-beside-retail-carton.webp',
     link: '/products/miroooo-x1-heads',
@@ -90,7 +89,7 @@ const UK_COLLECTION_PRODUCTS: CollectionProduct[] = [
     category: 'accessories',
     eyebrow: 'Digital Voucher',
     description: 'Instant digital gift voucher delivered via email. Expires in 3 months and valid site-wide.',
-    price: '£10',
+    price: '$10',
     compareAt: '',
     badge: undefined,
     isSoldOut: false,
@@ -105,8 +104,8 @@ const UK_COLLECTION_PRODUCTS: CollectionProduct[] = [
     category: 'accessories',
     eyebrow: 'Protection',
     description: 'Slim magnetic hardshell with precision micro-ventilation. Keeps your brush hygienic anywhere.',
-    price: '£20',
-    compareAt: '£40',
+    price: '$31',
+    compareAt: '',
     badge: 'SOLD OUT',
     isSoldOut: true,
     image: '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-luxury-travel-case-lifestyle.webp',
@@ -120,8 +119,8 @@ const UK_COLLECTION_PRODUCTS: CollectionProduct[] = [
     category: 'accessories',
     eyebrow: 'Storage',
     description: 'Hygienic floating magnetic mirror and tile mount with 3M Command™ damage-free adhesive.',
-    price: '£9',
-    compareAt: '£18',
+    price: '$15',
+    compareAt: '',
     badge: 'SOLD OUT',
     isSoldOut: true,
     image: '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-wall-mounted.webp',
@@ -135,8 +134,8 @@ const UK_COLLECTION_PRODUCTS: CollectionProduct[] = [
     category: 'accessories',
     eyebrow: 'Charging',
     description: 'Rapid magnetic induction charging dock with durable high-speed braided USB power cable.',
-    price: '£20',
-    compareAt: '£40',
+    price: '$28',
+    compareAt: '',
     badge: 'SOLD OUT',
     isSoldOut: true,
     image: '/assets_ref/x/gallery/miroooo-x1-charging-dock.webp',
@@ -151,17 +150,17 @@ export function ShopPage() {
   const filteredProducts = useMemo(() => {
     const list =
       activeCategory === 'all'
-        ? UK_COLLECTION_PRODUCTS
-        : UK_COLLECTION_PRODUCTS.filter((p) => p.category === activeCategory);
+        ? US_COLLECTION_PRODUCTS
+        : US_COLLECTION_PRODUCTS.filter((p) => p.category === activeCategory);
     return [...list].sort((a, b) => (a.isSoldOut ? 1 : 0) - (b.isSoldOut ? 1 : 0));
   }, [activeCategory]);
 
   const counts = useMemo(() => {
     return {
-      all: UK_COLLECTION_PRODUCTS.length,
-      toothbrushes: UK_COLLECTION_PRODUCTS.filter((p) => p.category === 'toothbrushes').length,
-      heads: UK_COLLECTION_PRODUCTS.filter((p) => p.category === 'heads').length,
-      accessories: UK_COLLECTION_PRODUCTS.filter((p) => p.category === 'accessories').length,
+      all: US_COLLECTION_PRODUCTS.length,
+      toothbrushes: US_COLLECTION_PRODUCTS.filter((p) => p.category === 'toothbrushes').length,
+      heads: US_COLLECTION_PRODUCTS.filter((p) => p.category === 'heads').length,
+      accessories: US_COLLECTION_PRODUCTS.filter((p) => p.category === 'accessories').length,
     };
   }, []);
 
@@ -439,7 +438,6 @@ export function ShopPage() {
           pointer-events: none;
         }
 
-
         /* Quiz Banner */
         .shop-quiz-section {
           padding: 8px 0 clamp(48px, 6vw, 64px);
@@ -564,8 +562,8 @@ export function ShopPage() {
                       {product.compareAt ? (
                         <>
                           <span className="shop-price-compare">{product.compareAt}</span>
-                          {!product.isSoldOut && (
-                            <span className="shop-price-save">({product.category === 'heads' ? product.badge : '50% OFF'})</span>
+                          {!product.isSoldOut && product.badge && (
+                            <span className="shop-price-save">({product.badge})</span>
                           )}
                         </>
                       ) : null}

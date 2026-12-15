@@ -4,7 +4,16 @@ import Link from "next/link";
 import { useDrawer } from "./useDrawer";
 import { PRODUCTS } from "@/data/products";
 
-const sections = [
+type DrawerProduct = {
+  handle: string;
+  title: string;
+  eyebrow: string;
+  image: string;
+  fallbackPrice: string;
+  fallbackCompareAt?: string;
+};
+
+const sections: Array<{ title: string; products: DrawerProduct[] }> = [
   {
     title: "Brushes",
     products: [
@@ -13,17 +22,16 @@ const sections = [
         title: "Miroooo X1",
         eyebrow: "The Essential",
         image: "/assets_ref/x/gallery/miroooo-x1-sonic-electric-toothbrush-silver-retail-packaging.webp",
-        price: 69,
-        comparePrice: 139,
+        fallbackPrice: "$85",
+        fallbackCompareAt: "$169",
       },
       {
         handle: "miroooo-x2",
         title: "Miroooo X2",
         eyebrow: "Flagship Pro",
-        image:
-          "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-silver-global-dental-innovation-award.webp",
-        price: 69,
-        comparePrice: 139,
+        image: "/assets_ref/x2/gallery/b6.webp",
+        fallbackPrice: "$85",
+        fallbackCompareAt: "$169",
       },
     ],
   },
@@ -35,14 +43,14 @@ const sections = [
         title: "Miroooo X2 Heads",
         eyebrow: "Replacement",
         image: "/assets_ref/x2/heads/B1.webp",
-        price: 10,
+        fallbackPrice: "$13",
       },
       {
         handle: "miroooo-x1-heads",
         title: "Miroooo X1 Heads",
         eyebrow: "Replacement",
         image: "/assets_ref/x/gallery/miroooo-x1-replacement-brush-heads-beside-retail-carton.webp",
-        price: 10,
+        fallbackPrice: "$13",
       },
       {
         handle: "travel-case",
@@ -50,8 +58,7 @@ const sections = [
         eyebrow: "Protection",
         image:
           "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-luxury-travel-case-lifestyle.webp",
-        price: 20,
-        comparePrice: 40,
+        fallbackPrice: "$31",
       },
       {
         handle: "wall-mounted-dock",
@@ -59,8 +66,7 @@ const sections = [
         eyebrow: "Storage",
         image:
           "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-wall-mounted.webp",
-        price: 9,
-        comparePrice: 18,
+        fallbackPrice: "$15",
       },
       {
         handle: "miroooo-x1-charging-dock",
@@ -68,8 +74,7 @@ const sections = [
         eyebrow: "Charging",
         image:
           "/assets_ref/x/gallery/miroooo-x1-charging-dock.webp",
-        price: 20,
-        comparePrice: 40,
+        fallbackPrice: "$28",
       },
     ],
   },
@@ -126,7 +131,11 @@ export function ShopDrawer({ isOpen, onClose }: DrawerProps) {
                 {section.title}
               </span>
               <ul className="shop-drawer__list">
-                {section.products.map((product) => (
+                {section.products.map((product) => {
+                  const catalogProduct =
+                    PRODUCTS[product.handle === "miroooo-x1-charging-dock" ? "x1-charger" : product.handle];
+                  const compareText = catalogProduct?.formattedCompareAt || product.fallbackCompareAt;
+                  return (
                   <li key={product.handle}>
                     <Link
                       className="shop-drawer__card"
@@ -149,10 +158,10 @@ export function ShopDrawer({ isOpen, onClose }: DrawerProps) {
                           {product.title}
                         </h3>
                         <span className="shop-drawer__price">
-                          {PRODUCTS[product.handle]?.formattedPrice || (product.price ? `£${product.price}` : '')}{" "}
-                          {(PRODUCTS[product.handle]?.formattedCompareAt || (product.comparePrice ? `£${product.comparePrice}` : '')) && !product.handle.endsWith('-heads') && (
+                          {catalogProduct?.formattedPrice || product.fallbackPrice}{" "}
+                          {compareText && !product.handle.endsWith('-heads') && (
                             <s className="shop-drawer__compare">
-                              {PRODUCTS[product.handle]?.formattedCompareAt || (product.comparePrice ? `£${product.comparePrice}` : '')}
+                              {compareText}
                             </s>
                           )}
                         </span>
@@ -172,7 +181,8 @@ export function ShopDrawer({ isOpen, onClose }: DrawerProps) {
                       </svg>
                     </Link>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </div>
           ))}

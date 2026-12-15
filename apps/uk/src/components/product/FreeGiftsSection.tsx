@@ -11,15 +11,15 @@ export function FreeGiftsSection({ isX2 = false }: FreeGiftsSectionProps) {
     {
       id: 'travel-case',
       title: 'Ventilated Travel Case',
-      regularPrice: '£25',
+      regularPrice: '$31',
       image: '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-handbag-travel-case.webp',
       alt: 'Miroooo Ventilated Luxury Travel Case',
-      benefit: 'Custom-moulded slim travel case with breathable ventilation ports for clean on-the-go storage.',
+      benefit: 'Custom-molded slim travel case with breathable ventilation ports for clean on-the-go storage.',
     },
     {
       id: 'battery-cable',
       title: isX2 ? '90-Day Battery & USB-C Cable' : '60-Day Battery & USB-C Cable',
-      regularPrice: '£20',
+      regularPrice: '$28',
       image: '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-usbc-fast-charging-port.webp',
       alt: isX2 ? 'Miroooo X2 90-Day Battery & Fast USB-C Charging Port' : 'Miroooo X1 60-Day Battery & Fast USB-C Charging Port',
       benefit: isX2
@@ -29,7 +29,7 @@ export function FreeGiftsSection({ isX2 = false }: FreeGiftsSectionProps) {
     {
       id: 'brush-heads',
       title: 'Free Brush Heads',
-      regularPrice: '£20',
+      regularPrice: '$26',
       image: isX2 ? '/assets_ref/gifts/miroooo-x2-sonic-electric-toothbrush-free-replacement-brush-heads.webp' : '/assets_ref/x/gallery/miroooo-x1-replacement-brush-heads-beside-retail-carton.webp',
       alt: isX2 ? 'Miroooo X2 Sonic Electric Toothbrush Free DuPont Replacement Brush Heads' : '2x Authentic DuPont Precision Replacement Brush Heads',
       benefit: isX2
@@ -89,7 +89,7 @@ export function FreeGiftsSection({ isX2 = false }: FreeGiftsSectionProps) {
                 textShadow: '0 0 25px rgba(34, 197, 94, 0.35)',
               }}
             >
-              £65 in FREE GIFTS
+              $85 in FREE GIFTS
             </span>
           </h2>
 
@@ -129,7 +129,7 @@ export function FreeGiftsSection({ isX2 = false }: FreeGiftsSectionProps) {
                   {/* Price Tag Overlay at Bottom of Image */}
                   <div className="absolute bottom-3 left-3 bg-black/75 backdrop-blur-sm border border-white/10 px-2.5 py-1 rounded-lg flex items-center gap-1.5 text-xs">
                     <span className="line-through text-white/50">Normally {gift.regularPrice}</span>
-                    <span className="text-[#22c55e] font-bold">£0.00</span>
+                    <span className="text-[#22c55e] font-bold">$0.00</span>
                   </div>
                 </div>
 

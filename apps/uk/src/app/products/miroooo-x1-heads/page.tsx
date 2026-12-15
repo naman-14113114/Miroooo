@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { ProductPage } from "@/components/product/ProductPage";
 
 export const metadata: Metadata = {
-  title: "Miroooo X1 Replacement Heads (2-Pack) | DuPont Bristles UK",
+  title: "Miroooo X1 Replacement Heads (2-Pack) | DuPont Bristles US",
   description:
     "Official Miroooo X1 replacement brush heads with micro-diamond polished DuPont filaments for safe, precise plaque removal.",
-  alternates: { canonical: "https://www.trymiroooo.com/products/miroooo-x1-heads" },
+  alternates: { canonical: "https://www.miroooo.us/products/miroooo-x1-heads" },
 };
 
 export default function Page() {

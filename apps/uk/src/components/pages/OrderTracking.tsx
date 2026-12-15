@@ -14,14 +14,18 @@ const deliverySteps = [
 ];
 const deliveryStepIndex = { ORDER_PLACED: 0, PROCESSING: 0, IN_TRANSIT: 1, OUT_FOR_DELIVERY: 2, DELIVERED: 3 };
 
-const scanDate = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London',
+const scanDate = new Intl.DateTimeFormat('en-US', {
+  month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short',
 });
-const wallClockDate = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC',
+const wallClockDate = new Intl.DateTimeFormat('en-US', {
+  month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'UTC',
+});
+const milestoneDate = new Intl.DateTimeFormat('en-US', {
+  month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
 });
 function formatDate(value: string) {
   if (!value) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return milestoneDate.format(new Date(value));
   const bare = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(?::\d{2})?$/.test(value);
   const date = Date.parse(value.replace(' ', 'T') + (bare ? 'Z' : ''));
   return Number.isFinite(date) ? (bare ? wallClockDate : scanDate).format(date) : value;
@@ -37,6 +41,9 @@ export function OrderTracking() {
   const activeQuery = useRef('');
   const request = useRef<AbortController | null>(null);
   const trackingData = result?.shipments?.find(s => s.trackingNumber === selectedParcel) || result;
+  const hasOrderMilestones = trackingData?.timeline.some(event => event.source === 'order');
+  const awaitingExpressScan = trackingData?.status === 'Processing' && trackingData.carrierName === 'Express carrier';
+  const shipmentHeading = awaitingExpressScan ? 'Express tracking assigned' : trackingData?.status;
 
   const currentStep = trackingData && trackingData.status !== 'Cancelled' ? deliveryStepIndex[trackingData.statusCode] : -1;
 
@@ -67,21 +74,20 @@ export function OrderTracking() {
     if (!refresh) setIsPending(true);
     const timeout = setTimeout(() => controller.abort(), 55000);
     try {
-      const response = await fetch('/api/order-tracking', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
-        body: JSON.stringify({ query: q }), signal: controller.signal,
+      const response = await fetch('/api/order-tracking?' + new URLSearchParams({ tracking: q }), {
+        cache: 'no-store', signal: controller.signal,
       });
       const json = await response.json();
       if (request.current !== controller) return;
       if (response.ok && json.status === 'found' && json.data) { setError(null); setResult(json.data); }
       else {
-        setError(json.message || 'Tracking could not be loaded. Please try again shortly.');
-        setResult(old => response.status >= 500 && old ? { ...old, stale: true,
+        if (!refresh) setError(json.message || 'Tracking could not be loaded. Please try again shortly.');
+        setResult(old => (refresh || response.status >= 500) && old ? { ...old, stale: true,
           shipments: old.shipments?.map(s => ({ ...s, stale: true })) } : null);
       }
     } catch {
       if (request.current !== controller) return;
-      setError('Tracking is temporarily unavailable. Please try again shortly.');
+      if (!refresh) setError('Tracking is temporarily unavailable. Please try again shortly.');
       setResult(old => old ? { ...old, stale: true,
         shipments: old.shipments?.map(s => ({ ...s, stale: true })) } : null);
     } finally {
@@ -92,12 +98,12 @@ export function OrderTracking() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const initial = params.get('tracking') || params.get('number') || params.get('order');
+    const initial = params.get('tracking') || params.get('number') || params.get('order') || params.get('query') || params.get('payment_id');
     if (initial?.trim()) { setQuery(initial.trim()); void handleSearch(initial); }
     const refresh = () => {
       if (document.visibilityState === 'visible' && activeQuery.current) void handleSearch(activeQuery.current, true);
     };
-    const interval = setInterval(refresh, 60000);
+    const interval = setInterval(refresh, 5 * 60000);
     document.addEventListener('visibilitychange', refresh);
     return () => {
       clearInterval(interval);
@@ -121,15 +127,15 @@ export function OrderTracking() {
       <div className={styles.container}>
         <header className={styles.intro}>
           <h1>Track your order</h1>
-          <p>Enter the tracking number or order reference from your confirmation email.</p>
+          <p>Enter your tracking number or the payment ID beginning with pay_ from your confirmation email.</p>
         </header>
         <form className={styles.search} onSubmit={event => { event.preventDefault(); void handleSearch(query); }}>
           <div className={styles.field}>
-            <label className={styles.srOnly} htmlFor="tracking-query">Tracking number or order reference</label>
+            <label className={styles.srOnly} htmlFor="tracking-query">Tracking number or payment ID</label>
             <Search size={20} aria-hidden="true" />
             <input id="tracking-query" name="tracking" value={query} maxLength={100} autoComplete="off" spellCheck={false}
               onChange={event => event.target.value ? setQuery(event.target.value) : clear()}
-              placeholder="Tracking number or order reference" />
+              placeholder="Tracking number or payment ID" />
             {query && <button type="button" onClick={clear} className={styles.clear}>Clear</button>}
           </div>
           <button type="submit" disabled={isPending} className={`button button--primary ${styles.action} ${styles.trackButton}`}>
@@ -144,14 +150,14 @@ export function OrderTracking() {
               onClick={() => setSelectedParcel(parcel.trackingNumber)}
               aria-pressed={trackingData.trackingNumber === parcel.trackingNumber}>Parcel {index + 1}</button>)}
           </div>}
-          {trackingData.stale && !error && <p className={styles.notice}>Showing the last confirmed tracking information. Please try again shortly for the latest status.</p>}
+          {trackingData.stale && !error && <p className={styles.notice}>Showing the latest confirmed information. New carrier scans will appear here when available.</p>}
           <section className={styles.card} aria-labelledby="shipment-status">
             <div className={styles.overview}>
               <div>
                 <p className={styles.eyebrow}>Delivery status</p>
-                <h2 id="shipment-status">{trackingData.status}</h2>
+                <h2 id="shipment-status">{shipmentHeading}</h2>
               </div>
-              <span className={styles.statusBadge}><Clock size={16} aria-hidden="true" />{trackingData.status}</span>
+              <span className={styles.statusBadge}><Clock size={16} aria-hidden="true" />{awaitingExpressScan ? 'Awaiting carrier scan' : trackingData.status}</span>
             </div>
             <dl className={styles.metadata}>
               <div><dt>Tracking number</dt><dd className={styles.number}>
@@ -162,8 +168,7 @@ export function OrderTracking() {
                 </button>}
               </dd></div>
               {trackingData.destination && <div><dt>Destination</dt><dd>{trackingData.destination}</dd></div>}
-              {trackingData.whopCustomerId && <div><dt>Customer ID</dt><dd>{trackingData.whopCustomerId}</dd></div>}
-              {trackingData.orderRef && !trackingData.whopCustomerId && <div><dt>Order reference</dt><dd>{trackingData.orderRef}</dd></div>}
+              {trackingData.orderRef && <div><dt>Order reference</dt><dd>{trackingData.orderRef}</dd></div>}
               {trackingData.statusCode === 'DELIVERED' && trackingData.estimatedDelivery && <div><dt>Delivered</dt><dd>{formatDate(trackingData.estimatedDelivery)}</dd></div>}
             </dl>
             <div className={styles.journey}>
@@ -189,7 +194,7 @@ export function OrderTracking() {
           <section className={styles.card} aria-labelledby="tracking-history">
             <div className={styles.timelineHeading}>
               <h2 id="tracking-history"><Truck size={20} aria-hidden="true" /> Shipment Timeline</h2>
-              {trackingData.timeline.length > 0 && <span>Latest carrier scans</span>}
+              {trackingData.timeline.length > 0 && <span>{hasOrderMilestones ? 'Order and carrier updates' : 'Latest carrier scans'}</span>}
             </div>
             {trackingData.timeline.length ? <ol className={styles.timeline}>
               {trackingData.timeline.map((event, index) => (
@@ -197,10 +202,10 @@ export function OrderTracking() {
                   <span className={styles.dot} aria-hidden="true" />
                   <div className={styles.checkpoint}>
                     <div className={styles.checkpointHeading}>
-                      <h3>{event.title.replace(/\borigin(?:al)? facility\b/gi, 'logistics processing hub')}</h3>
+                      <h3>{event.title.replace(/^Label created\.\s+Warehouse is processing this order\.(?:\s+Please wait in patience\.)?$/i, 'Warehouse is preparing your order.').replace(/\borigin(?:al)? facility\b/gi, 'logistics processing hub')}</h3>
                       {event.date && <time dateTime={event.date.replace(' ', 'T')}>{formatDate(event.date)}</time>}
                     </div>
-                    <p>Carrier checkpoint</p>
+                    {event.description && <p>{event.description}</p>}
                   </div>
                 </li>
               ))}

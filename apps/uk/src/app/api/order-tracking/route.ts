@@ -19,9 +19,9 @@ async function lookup(query: unknown) {
 }
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
-  return lookup(body?.trackingNumber ?? body?.tracking_number ?? body?.orderNumber ?? body?.order_number ?? body?.query);
+  return lookup(body?.trackingNumber ?? body?.tracking_number ?? body?.orderNumber ?? body?.order_number ?? body?.tracking ?? body?.query);
 }
 export async function GET(request: NextRequest) {
   const params = new URL(request.url).searchParams;
-  return lookup(params.get('tracking') ?? params.get('number') ?? params.get('order') ?? params.get('query'));
+  return lookup(params.get('tracking') ?? params.get('number') ?? params.get('order') ?? params.get('query') ?? params.get('payment_id'));
 }

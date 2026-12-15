@@ -46,7 +46,7 @@ export function EnergyBoostSplit() {
                 <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#ffffff', marginTop: '6px', flexShrink: 0 }}></div>
                 <div>
                   <strong style={{ color: '#ffffff', fontSize: 'clamp(1rem, 1.15vw, 1.15rem)', display: 'block' }}>Weighs just 51 grams</strong>
-                  <span style={{ color: 'rgba(255,255,255,0.7)', fontSize: 'clamp(0.9rem, 1vw, 1rem)', lineHeight: 1.5 }}>Noticeably lighter than most manual brushes—machined from premium aluminium alloy so you will hardly feel it in your bag.</span>
+                  <span style={{ color: 'rgba(255,255,255,0.7)', fontSize: 'clamp(0.9rem, 1vw, 1rem)', lineHeight: 1.5 }}>Noticeably lighter than most manual brushes—machined from premium aluminum alloy so you will hardly feel it in your bag.</span>
                 </div>
               </li>
             </ul>

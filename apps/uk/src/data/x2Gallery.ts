@@ -1,8 +1,8 @@
-// Gallery and lower-section assets from the current GoBrush colour variants.
+// Gallery and lower-section assets from the current GoBrush color variants.
 export const x2Gallery = {
   "Silver": {
     "images": [
-      "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-silver-global-dental-innovation-award.webp?v=8e6f3bd0f1db",
+      "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-silver-global-dental-innovation-award.webp",
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-silver-upright-grip.webp",
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-luxury-travel-case-lifestyle.webp",
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-silver-90-day-battery-life.webp",
@@ -19,7 +19,7 @@ export const x2Gallery = {
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-smile-coach-app.webp"
     ],
     "thumbnails": [
-      "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-silver-global-dental-innovation-award.webp?v=8e6f3bd0f1db",
+      "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-silver-global-dental-innovation-award.webp",
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-silver-upright-grip.webp",
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-luxury-travel-case-lifestyle.webp",
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-silver-90-day-battery-life.webp",
@@ -171,7 +171,7 @@ export const x2Gallery = {
     ],
     "modeImages": {
       "standard": "/assets_ref/x2/modes/miroooo-x2-sonic-grey-standard-cleaning-mode-green-led.webp",
-      "whitening": "/assets_ref/x2/modes/miroooo-x2-sonic-grey-whitening-mode-purple-led.webp",
+      "whitening": "/assets_ref/x2/modes/miroooo-x2-sonic-whitening-mode-purple-led.webp",
       "deepClean": "/assets_ref/x2/modes/miroooo-x2-sonic-grey-deep-cleansing-mode-blue-led.webp"
     },
     "wallMountedImage": "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-grey-wall-mounted-storage.webp",

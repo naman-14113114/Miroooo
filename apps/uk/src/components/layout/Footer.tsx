@@ -20,7 +20,7 @@ export function Footer() {
             <circle cx="18.5" cy="18.5" r="2.5" />
           </svg>
           <div>
-            <strong>Tracked UK delivery</strong>
+            <strong>Tracked US shipping</strong>
             <span>Free with every brush</span>
           </div>
         </div>
@@ -73,7 +73,7 @@ export function Footer() {
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                 <circle cx="12" cy="10" r="3" />
               </svg>
-              <span>71-75 Shelton St, London WC2H 9JQ, UK</span>
+              <span>131 Continental Dr Suite 305, Newark, DE 19713, USA</span>
             </div>
           </div>
 
@@ -115,7 +115,7 @@ export function Footer() {
             <div className="site-footer__touch-content">
               <p className="site-footer__hours">
                 Operating Hours<br />
-                Monday - Friday - 9am - 5pm GMT
+                Monday - Friday - 9am - 5pm Eastern Time
               </p>
               <p className="site-footer__email">
                 <a href="mailto:support@trymiroooo.com">support@trymiroooo.com</a>
@@ -180,9 +180,6 @@ export function Footer() {
             </li>
             <li>
               <img src="/assets/icons/jcb.svg" alt="JCB" width="38" height="24" loading="lazy" />
-            </li>
-            <li>
-              <img src="/assets/icons/paypal.svg" alt="PayPal" width="38" height="24" loading="lazy" />
             </li>
           </ul>
         </div>

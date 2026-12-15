@@ -1,4 +1,4 @@
-/* UK policy copy and structure transcribed from authentic PlusBase policy pages. */
+/* US policy copy and structure transcribed from authentic PlusBase policy pages. */
 export const POLICY_REFERENCE: Record<string, string> = {
   "shipping-policy": `<div class="policy-page-wrapper">
       <!-- Ambient Background Glows -->
@@ -21,8 +21,8 @@ export const POLICY_REFERENCE: Record<string, string> = {
                 <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
               </svg>
               <div class="policy-highlight-text">
-                <strong>Tracked UK shipping</strong>
-                <span>£2.99 below £49 · Free from £49</span>
+                <strong>Tracked US shipping</strong>
+                <span>$2.99 below $59 · Free from $59</span>
               </div>
             </div>
             <div class="policy-highlight-pill">
@@ -61,7 +61,7 @@ export const POLICY_REFERENCE: Record<string, string> = {
 
           <div class="policy-body">
             <h2>Overview</h2>
-            <p>Tracked delivery costs £2.99 on orders below £49 and is free on orders of £49 or more after discounts.</p>
+            <p>Tracked delivery costs $2.99 on orders below $59 and is free on orders of $59 or more after discounts.</p>
             <p>All orders are processed within <strong>1 to 3 business days</strong> and shipped using a fully tracked courier service.</p>
             <p>Rest assured, we are doing everything in our power to get your order to you as soon as possible. Once your order is dispatched, transit time is normally between <strong>3 and 10 business days</strong> depending on your country or region. Please consider any holidays that might impact delivery times.</p>
             <p>Due to the nature of the shipping business, delays are sometimes inevitable. Our shipping times are guidelines only, and specific delivery dates are not guaranteed.</p>
@@ -76,7 +76,7 @@ export const POLICY_REFERENCE: Record<string, string> = {
             <p>It is the buyer's responsibility to make sure the shipping address entered is correct. We do our best to speed up processing and shipping, so there is only a small window to correct an incorrect shipping address. Please contact us immediately at <a href="mailto:support@trymiroooo.com">support@trymiroooo.com</a> if you believe you provided the wrong shipping address.</p>
 
             <div class="policy-notice">
-              <p><strong>Note:</strong> We cannot guarantee address modifications once fulfilment and courier dispatch have commenced. Please review your shipping details carefully during checkout.</p>
+              <p><strong>Note:</strong> We cannot guarantee address modifications once fulfillment and courier dispatch have commenced. Please review your shipping details carefully during checkout.</p>
             </div>
 
             <h2>Contact us</h2>
@@ -84,7 +84,7 @@ export const POLICY_REFERENCE: Record<string, string> = {
             <ul>
               <li>By email: <a href="mailto:support@trymiroooo.com">support@trymiroooo.com</a></li>
               <li>By visiting our <a href="/contact#contact-form">Contact Form</a></li>
-              <li>Customer service hours: Mon - Fri: 9:00 AM - 6:00 PM GMT</li>
+              <li>Customer service hours: Mon - Fri: 9:00 AM - 5:00 PM Eastern Time</li>
             </ul>
 
             <div class="policy-footer-note">
@@ -108,7 +108,7 @@ export const POLICY_REFERENCE: Record<string, string> = {
 
         <!-- Content Card -->
         <article class="policy-card">
-          <p>The following terms and conditions apply to all orders placed on our website (<a href="/">https://www.trymiroooo.com</a>) for Miroooo electric toothbrushes and accessories.</p>
+          <p>The following terms and conditions apply to all orders placed on our website (<a href="/">https://www.miroooo.us</a>) for Miroooo electric toothbrushes and accessories.</p>
 
           <h2>1. ORDER ADJUSTMENT/CANCELLATION</h2>
           <p><strong>1.1.</strong> We typically start processing your order as soon as it is placed to ensure you will receive it on time. As a result, once an order has been processed, certain information cannot be modified. Within 06 hours of placing your order, please reach us via our <a href="/contact#contact-form">Contact Form</a> or email <a href="mailto:support@trymiroooo.com">support@trymiroooo.com</a> if you need to change any order details so that we can assist in making possible changes.</p>
@@ -146,7 +146,7 @@ export const POLICY_REFERENCE: Record<string, string> = {
 
           <div class="policy-card-note">
             <p><strong>Need Help with an Order?</strong><br>
-            Please reach out through our <a href="/contact#contact-form">Contact Form</a> or email us directly at <a href="mailto:support@trymiroooo.com">support@trymiroooo.com</a>. Our customer support team is available Monday to Friday from 9:00 AM to 6:00 PM GMT.</p>
+            Please reach out through our <a href="/contact#contact-form">Contact Form</a> or email us directly at <a href="mailto:support@trymiroooo.com">support@trymiroooo.com</a>. Our customer support team is available Monday to Friday from 9:00 AM to 5:00 PM Eastern Time.</p>
           </div>
 
           <div class="policy-footer-note">
@@ -181,7 +181,7 @@ export const POLICY_REFERENCE: Record<string, string> = {
           <p>Our commitment is to ensure that your experience with Miroooo electric toothbrushes and accessories is completely seamless. If you encounter any functional defect, transit damage, or order discrepancy, our support team will handle it swiftly and fairly.</p>
 
           <div class="policy-card-note">
-            <p><strong>Important Note:</strong> Please do not send items back to the return address on the shipping label without contacting us first. Returns made without prior authorisation cannot be processed and may result in lost parcels.</p>
+            <p><strong>Important Note:</strong> Please do not send items back to the return address on the shipping label without contacting us first. Returns made without prior authorization cannot be processed and may result in lost parcels.</p>
           </div>
 
           <h2>How to Report an Issue</h2>
@@ -197,8 +197,8 @@ export const POLICY_REFERENCE: Record<string, string> = {
           <p>
             <strong>Online Contact:</strong> <a href="/contact#contact-form">Miroooo Contact Form</a><br>
             <strong>Customer Support Email:</strong> <a href="mailto:support@trymiroooo.com">support@trymiroooo.com</a><br>
-            <strong>Website:</strong> <a href="/">https://www.trymiroooo.com</a><br>
-            <strong>Support Hours:</strong> Monday – Friday: 9:00 AM – 6:00 PM GMT
+            <strong>Website:</strong> <a href="/">https://www.miroooo.us</a><br>
+            <strong>Support Hours:</strong> Monday – Friday: 9:00 AM – 5:00 PM Eastern Time
           </p>
         </article>
       </div>
@@ -263,12 +263,12 @@ export const POLICY_REFERENCE: Record<string, string> = {
 
           <h2 class="policy-section-title">SECTION 6 - BILLING AND ACCOUNT INFORMATION</h2>
           <h3>1. Payment Methods</h3>
-          <p>We accept Visa, Mastercard, Discover, American Express, and PayPal.</p>
+          <p>We accept Visa, Mastercard, Discover, and American Express.</p>
           <p>When you check out your order, you can select which method you would like to use. After providing the payment information, your card/account will automatically be charged by our payment provider. Your order will begin processing after all necessary verification procedures have been completed.</p>
 
           <h3>2. Currency</h3>
-          <p>When you place an order on our website, your payment will be processed in GBP (£). If your credit card company or bank uses a different currency, the final transaction price may differ due to currency exchange rates. Please contact your payment provider for further information.</p>
-          <p>Please note that although the price of the items on our website may be displayed in your local currency, your payment will be processed in GBP (£).</p>
+          <p>When you place an order on our website, your payment will be processed in USD ($). If your credit card company or bank uses a different currency, the final transaction price may differ due to currency exchange rates. Please contact your payment provider for further information.</p>
+          <p>Please note that although the price of the items on our website may be displayed in your local currency, your payment will be processed in USD ($).</p>
 
           <h3>3. Payment Security</h3>
           <p>All payment providers we partner with are reliable and verified, and guarantee to maintain all applicable PCI DSS standards. Therefore, all data provided by you is secure.</p>
@@ -354,7 +354,7 @@ export const POLICY_REFERENCE: Record<string, string> = {
           <hr class="policy-divider">
 
           <h2 class="policy-section-title">SECTION 18 - GOVERNING LAW</h2>
-          <p>These Terms of Service and any separate agreements whereby we provide you Services shall be governed by and construed in accordance with the laws of England and Wales.</p>
+          <p>These Terms of Service and any separate agreements whereby we provide you Services shall be governed by and construed in accordance with the laws of the State of Delaware, United States.</p>
 
           <hr class="policy-divider">
 
@@ -382,7 +382,7 @@ export const POLICY_REFERENCE: Record<string, string> = {
 
       <!-- Content Card -->
       <article class="policy-card reveal">
-        <p>This Privacy Policy describes how your personal information is collected, used, and shared when you visit or make a purchase from Miroooo (the &ldquo;Site&rdquo;, accessible at <a href="https://www.trymiroooo.com">https://www.trymiroooo.com</a>).</p>
+        <p>This Privacy Policy describes how your personal information is collected, used, and shared when you visit or make a purchase from Miroooo (the &ldquo;Site&rdquo;, accessible at <a href="https://www.miroooo.us">https://www.miroooo.us</a>).</p>
 
         <hr class="policy-divider">
 
@@ -445,9 +445,9 @@ export const POLICY_REFERENCE: Record<string, string> = {
         <hr class="policy-divider">
 
         <h2 class="policy-section-heading">YOUR RIGHTS</h2>
-        <p>If you are a European or UK resident, you have the right to access personal information we hold about you and to ask that your personal information be corrected, updated, or deleted. If you would like to exercise this right, please contact us through the contact information below.</p>
+        <p>Depending on your state or jurisdiction of residence, you may have the right to access personal information we hold about you and to ask that your personal information be corrected, updated, or deleted. If you would like to exercise this right, please contact us through the contact information below.</p>
 
-        <p>Additionally, if you are a European or UK resident, we note that we are processing your information in order to fulfill contracts we might have with you (for example if you make an order through the Site), or otherwise to pursue our legitimate business interests listed above. Additionally, please note that your information may be transferred outside of Europe and the UK to trusted service providers in other countries where necessary in accordance with applicable data protection legislation.</p>
+        <p>We process your information in order to fulfill contracts we might have with you (for example if you make an order through the Site), or otherwise to pursue our legitimate business interests listed above. Please note that your information may be transferred to trusted service providers in the United States or other jurisdictions where necessary in accordance with applicable data protection legislation.</p>
 
         <hr class="policy-divider">
 
@@ -464,7 +464,7 @@ export const POLICY_REFERENCE: Record<string, string> = {
         <h2 class="policy-section-heading">CONTACT US</h2>
         <p>For more information about our privacy practices, if you have questions, or if you would like to make a complaint, please contact us by e-mail at <a href="mailto:support@trymiroooo.com">support@trymiroooo.com</a> or by mail using the details provided below:</p>
 
-        <p><strong>Miroooo</strong><br>71-75 Shelton St, London WC2H 9JQ, UK</p>
+        <p><strong>Miroooo</strong><br>131 Continental Dr Suite 305, Newark, DE 19713, USA</p>
 
         <p>For related store terms and details, view our <a href="/terms">Terms of Service</a>, <a href="/return-policy">Return Policy</a>, <a href="/shipping-policy">Shipping Policy</a>, <a href="/refund-policy">Refund Policy</a>, or contact our customer support team directly on our <a href="/contact">Contact Page</a>.</p>
       </article>
@@ -491,8 +491,8 @@ export const POLICY_REFERENCE: Record<string, string> = {
                 <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
               </svg>
               <div class="policy-highlight-text">
-                <strong>Tracked UK delivery</strong>
-                <span>£2.99 below £49 · Free from £49</span>
+                <strong>Tracked US delivery</strong>
+                <span>$2.99 below $59 · Free from $59</span>
               </div>
             </div>
             <div class="policy-highlight-pill">
@@ -530,7 +530,7 @@ export const POLICY_REFERENCE: Record<string, string> = {
 
           <!-- In-Page Navigation Anchor Pills -->
           <nav class="policy-nav-pills" aria-label="Page sections">
-            <a class="policy-nav-pill" href="#delivery">UK Delivery</a>
+            <a class="policy-nav-pill" href="#delivery">US Delivery</a>
             <a class="policy-nav-pill" href="#changes">Changes &amp; Delays</a>
             <a class="policy-nav-pill" href="#returns">Returns &amp; Refunds</a>
             <a class="policy-nav-pill" href="#refunds">Refunds</a>
@@ -539,10 +539,10 @@ export const POLICY_REFERENCE: Record<string, string> = {
           </nav>
 
           <div class="policy-body">
-            <!-- Section 1: UK Delivery -->
+            <!-- Section 1: US Delivery -->
             <section id="delivery">
-              <h2>UK delivery: Processing and transit</h2>
-              <p>Tracked delivery costs £2.99 on orders below £49 and is free on orders of £49 or more after discounts. Orders normally take <strong>1–3 business days</strong> to process. After dispatch, tracked transit is usually <strong>3–10 business days</strong>.</p>
+              <h2>US delivery: Processing and transit</h2>
+              <p>Tracked delivery costs $2.99 on orders below $59 and is free on orders of $59 or more after discounts. Orders normally take <strong>1–3 business days</strong> to process. After dispatch, tracked transit is usually <strong>3–10 business days</strong>.</p>
               <p>Delivery dates are guidelines rather than guarantees. Weekends, bank holidays, weather events, address verifications, and carrier disruption can occasionally impact timings.</p>
               <p>When your order is dispatched, a tracking ID and carrier link are emailed to the address provided at checkout. You can also monitor your package directly on our <a href="/order-tracking">Order Tracking Page</a>. For complete transit details, view our full <a href="/shipping-policy">Shipping Policy</a>.</p>
             </section>
@@ -550,8 +550,8 @@ export const POLICY_REFERENCE: Record<string, string> = {
             <!-- Section 2: Changes & Delays -->
             <section id="changes">
               <h2>Order changes and delays</h2>
-              <p>If you need to amend a shipping address or order detail, please email <a href="mailto:support@trymiroooo.com">support@trymiroooo.com</a> or submit our <a href="/contact#contact-form">Contact Form</a> immediately. Because orders enter automated fulfilment rapidly, there is only a brief window to modify shipping details.</p>
-              <p>If tracking has not updated for several business days or the estimated transit window has passed, send us your order number, checkout email, and delivery postcode so our support team can investigate directly with the courier.</p>
+              <p>If you need to amend a shipping address or order detail, please email <a href="mailto:support@trymiroooo.com">support@trymiroooo.com</a> or submit our <a href="/contact#contact-form">Contact Form</a> immediately. Because orders enter automated fulfillment rapidly, there is only a brief window to modify shipping details.</p>
+              <p>If tracking has not updated for several business days or the estimated transit window has passed, send us your order number, checkout email, and delivery ZIP code so our support team can investigate directly with the courier.</p>
             </section>
 
             <!-- Section 3: Returns & Refunds -->
@@ -562,16 +562,16 @@ export const POLICY_REFERENCE: Record<string, string> = {
               <p>Please return the handle, travel case, included accessories, USB-C charging cable, and original components supplied with your order. Consumable replacement brush heads supplied in separate sealed packaging must remain unopened unless they were part of the initial set being returned.</p>
               
               <div class="policy-notice">
-                <p><strong>Important return notice:</strong> Do not send items back to an address printed on the delivery parcel label without contacting us first. Fulfilment depots and returns processing centres differ, and unauthorised returns can be delayed or lost.</p>
+                <p><strong>Important return notice:</strong> Do not send items back to an address printed on the delivery parcel label without contacting us first. Fulfillment depots and returns processing centres differ, and unauthorized returns can be delayed or lost.</p>
               </div>
             </section>
 
             <!-- Section 4: Refunds -->
             <section id="refunds">
               <h2>Refunds: Inspection and repayment</h2>
-              <p>Once your authorised return is received and inspected at our returns facility, we will email you to confirm the outcome. Approved refunds are credited directly to the original payment method.</p>
+              <p>Once your authorized return is received and inspected at our returns facility, we will email you to confirm the outcome. Approved refunds are credited directly to the original payment method.</p>
               <p>Banks and card providers typically take 3 to 7 business days to reflect the funds on your statement once the refund is issued.</p>
-              <p>We may make a reasonable deduction if returned goods show excessive cosmetic damage beyond what is reasonably necessary to evaluate the product. This policy is in addition to, and does not limit, your statutory rights under UK consumer law.</p>
+              <p>We may make a reasonable deduction if returned goods show excessive cosmetic damage beyond what is reasonably necessary to evaluate the product. This policy is in addition to, and does not limit, your statutory rights under applicable consumer law.</p>
             </section>
 
             <!-- Section 5: Damaged on Arrival -->
@@ -583,12 +583,12 @@ export const POLICY_REFERENCE: Record<string, string> = {
             <!-- Section 6: Contact -->
             <section id="contact">
               <h2>Contact customer support</h2>
-              <p>If you have any questions regarding your delivery, return, or order, our UK customer care team is here to assist:</p>
+              <p>If you have any questions regarding your delivery, return, or order, our US customer care team is here to assist:</p>
               <ul>
                 <li>By email: <a href="mailto:support@trymiroooo.com">support@trymiroooo.com</a></li>
                 <li>By visiting our <a href="/contact#contact-form">Contact Form</a></li>
                 <li>Order Tracking: <a href="/order-tracking">Track Your Order</a></li>
-                <li>Customer service hours: Mon – Fri: 9:00 AM – 6:00 PM GMT</li>
+                <li>Customer service hours: Mon – Fri: 9:00 AM – 5:00 PM Eastern Time</li>
               </ul>
             </section>
 
@@ -623,10 +623,6 @@ export const POLICY_REFERENCE: Record<string, string> = {
             <h2>How to manage cookies</h2>
             <p>Some cookies are strictly necessary to allow you to use the Miroooo website and its essential features, such as storing items in your shopping basket and completing checkout. Without these cookies, core features cannot be provided, which may impair the functionality of the website and prevent you from shopping on our storefront.</p>
             <p>You can select the cookies you would like this website to store on your device by adjusting your browser settings. Each web browser allows you to restrict or block cookies in different ways.</p>
-            <p>Details on how to manage cookies in each browser can be found on the UK Information Commissioner's Office (ICO) website (please note that we are not responsible for the content of external websites):</p>
-            <div class="policy-note-box">
-              <p>Visit the ICO cookie guidance page: <a href="https://ico.org.uk/your-data-matters/online/cookies/" target="_blank" rel="noopener noreferrer"><u>https://ico.org.uk/your-data-matters/online/cookies/</u></a></p>
-            </div>
             <p>Within most browsers, you can utilize private browsing modes (such as Chrome Incognito or Safari Private Browsing) that typically do not save local data associated with the session, such as cookies. These temporary files are deleted automatically when you close all private browser windows.</p>
             <p>You can also install a browser add-on to opt out of Google Analytics across all websites (please note that we are not responsible for the content of external websites):</p>
             <div class="policy-note-box">
@@ -654,9 +650,9 @@ export const POLICY_REFERENCE: Record<string, string> = {
             <p>You can find out more about Google's use of information here: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer"><u>https://policies.google.com/technologies/partner-sites</u></a>.</p>
 
             <h3>Google Ads (and DoubleClick)</h3>
-            <p>Google Ads uses cookies to improve advertising by targeting promotional messages based on what is relevant for the user. They also allow reporting on advertising performance and help avoid showing ads that a user has already seen. This service collects and uses data using cookies to personalise advertising where consent has been provided.</p>
+            <p>Google Ads uses cookies to improve advertising by targeting promotional messages based on what is relevant for the user. They also allow reporting on advertising performance and help avoid showing ads that a user has already seen. This service collects and uses data using cookies to personalize advertising where consent has been provided.</p>
             <p>You can find out more about Google's use of advertising information here: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer"><u>https://policies.google.com/technologies/partner-sites</u></a>.</p>
-            <p>You can revoke your consent to ad personalisation by Google here: <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer"><u>https://adssettings.google.com/</u></a>.</p>
+            <p>You can revoke your consent to ad personalization by Google here: <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer"><u>https://adssettings.google.com/</u></a>.</p>
 
             <h3>Google reCAPTCHA</h3>
             <p>Google reCAPTCHA is used to help establish that an interaction is made by a human user and enhances security across our storefront, checkout, and contact forms. This product collects and uses hardware and software data using cookies to prevent automated fraud and bot abuse.</p>
@@ -731,7 +727,7 @@ export const POLICY_REFERENCE: Record<string, string> = {
             <p class="eyebrow">Resolution</p>
             <h2>Customer care &amp; satisfaction.</h2>
             <p>If a product issue cannot be resolved through standard troubleshooting, Miroooo will provide an appropriate resolution, such as replacement parts, device replacement, or refund in accordance with our return guidelines and applicable consumer rights.</p>
-            <p>These guidelines are in addition to your statutory consumer rights under UK law.</p>
+            <p>These guidelines are in addition to your statutory consumer rights under applicable law.</p>
             <p>Last updated: 16 August 2026.</p>
           </section>
         </article>

@@ -16,6 +16,7 @@ export interface MarketConfig {
     processingDaysMax: number;
     transitDaysMin: number;
     transitDaysMax: number;
+    fee?: number;
     freeThreshold: number;
   };
   support: {
@@ -72,7 +73,7 @@ export const MARKETS: Record<CountryCode, MarketConfig> = {
     currencySymbol: "$",
     exchangeRate: 1.30,
     locale: "en-US",
-    siteUrl: "https://us.trymiroooo.com",
+    siteUrl: "https://www.miroooo.us",
     shipping: {
       carrier: "USPS Priority / FedEx Ground",
       deliveryText: "Free tracked US delivery",
@@ -80,7 +81,8 @@ export const MARKETS: Record<CountryCode, MarketConfig> = {
       processingDaysMax: 3,
       transitDaysMin: 3,
       transitDaysMax: 7,
-      freeThreshold: 65,
+      fee: 2.99,
+      freeThreshold: 59,
     },
     support: {
       email: "support@trymiroooo.com",

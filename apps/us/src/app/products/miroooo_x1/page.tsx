@@ -4,7 +4,7 @@ import { ProductPage } from "@/components/product/ProductPage";
 export const metadata: Metadata = {
   title: "Miroooo X1 Sonic Electric Toothbrush | Ultralight 51g Unibody US",
   description:
-    "Miroooo X1 delivers 32,000 VPM acoustic micro-vibrations, 51g aerospace aluminium body, 3 modes, and 60+ days of battery life. Free US delivery.",
+    "Miroooo X1 delivers 32,000 VPM acoustic micro-vibrations, 51g aerospace aluminum body, 3 modes, and 60+ days of battery life. Free US delivery.",
   alternates: { canonical: "https://miroooo.us/products/miroooo-x" },
 };
 

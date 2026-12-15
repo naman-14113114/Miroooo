@@ -29,13 +29,13 @@ const didot = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.trymiroooo.com"),
+  metadataBase: new URL("https://www.miroooo.us"),
   title: {
-    default: "Miroooo Electric Toothbrushes | Miroooo X1 & X2 UK",
+    default: "Miroooo Electric Toothbrushes | Miroooo X1 & X2 US",
     template: "%s | Miroooo",
   },
   description:
-    "Meet Miroooo X1 and Miroooo X2: refined electric toothbrushes for a more considered daily routine. Free tracked UK delivery.",
+    "Meet Miroooo X1 and Miroooo X2: refined electric toothbrushes for a more considered daily routine. Free tracked US delivery.",
   applicationName: "Miroooo",
   manifest: "/site.webmanifest",
   icons: {
@@ -45,10 +45,10 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Miroooo",
-    title: "Miroooo Electric Toothbrushes | Miroooo X1 & X2 UK",
+    title: "Miroooo Electric Toothbrushes | Miroooo X1 & X2 US",
     description: "Precision without the noise. Discover Miroooo X1 and Miroooo X2.",
-    url: "https://www.trymiroooo.com/",
-    locale: "en_GB",
+    url: "https://www.miroooo.us/",
+    locale: "en_US",
     images: [
       {
         url: "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-silver-in-hand.webp",
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Miroooo Electric Toothbrushes | Miroooo X1 & X2 UK",
+    title: "Miroooo Electric Toothbrushes | Miroooo X1 & X2 US",
     description: "Precision without the noise. Discover Miroooo X1 and Miroooo X2.",
   },
 };
@@ -73,7 +73,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en-GB" className={`${inter.variable} ${didot.variable}`} style={{ backgroundColor: "#080909", colorScheme: "dark" }}>
+    <html lang="en-US" className={`${inter.variable} ${didot.variable}`} style={{ backgroundColor: "#080909", colorScheme: "dark" }}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

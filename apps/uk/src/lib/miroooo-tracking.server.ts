@@ -8,9 +8,9 @@ import {
 const ACCOUNT = 'biz_xa9rfJv13rrFnA';
 const CJ_STORE = '2611071803233521800';
 const paymentId = /^pay_[A-Za-z0-9]{10,80}$/;
-const countryNames = new Intl.DisplayNames(['en-GB'], { type: 'region', fallback: 'none' });
-const orderDates = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London',
+const countryNames = new Intl.DisplayNames(['en-US'], { type: 'region', fallback: 'none' });
+const orderDates = new Intl.DateTimeFormat('en-US', {
+  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/New_York',
 });
 
 function countryName(value?: string) {

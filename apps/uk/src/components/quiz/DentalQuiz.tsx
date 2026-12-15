@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { QUIZ_STEPS } from '@/data/quiz';
 import { PRODUCTS } from '@/data/products';
 import { useCart } from '@/context/CartContext';
-import { formatGBP } from '@/lib/cart';
+import { formatUSD } from '@/lib/cart';
 
 export function DentalQuiz() {
   const { addItem } = useCart();
@@ -229,10 +229,10 @@ export function DentalQuiz() {
                     />
                     <div className="quiz-results-pricing" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
                       <strong style={{ fontSize: '22px', fontWeight: 900, color: '#111111' }}>
-                        {formatGBP(recommendedProduct.price)}
+                        {formatUSD(recommendedProduct.price)}
                       </strong>
                       <s style={{ fontSize: '14px', color: '#888888' }}>
-                        {formatGBP(recommendedProduct.compareAt)}
+                        {formatUSD(recommendedProduct.compareAt)}
                       </s>
                       <span style={{ fontSize: '12px', fontWeight: 800, color: '#15803d', background: 'rgba(21,128,61,0.1)', padding: '2px 8px', borderRadius: '4px' }}>
                         Save 50%
@@ -266,7 +266,7 @@ export function DentalQuiz() {
                       >
                         <span className="btn-fill" data-fill />
                         <span className="btn-text">
-                          Add to Cart ({formatGBP(recommendedProduct.price)}) <span aria-hidden="true">↗</span>
+                          Add to Cart ({formatUSD(recommendedProduct.price)}) <span aria-hidden="true">↗</span>
                         </span>
                       </button>
 

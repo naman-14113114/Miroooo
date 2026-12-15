@@ -13,7 +13,14 @@ export const metadata: Metadata = {
     description:
       'Engineered with a medical-grade piston pump, 2,000 pulses/min, 4 modes, 320ml tank, and 60-day battery. Free US shipping.',
     url: 'https://miroooo.us/products/miroooo-water-flosser',
-    images: ['/assets_ref/flosser/gallery/miroooo-water-flosser-black-white-duo.webp'],
+    images: ['/assets_ref/flosser/gallery/miroooo-water-flosser-premium-black-white-duo-uk.webp'],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Miroooo Water Flosser | 60–138 PSI Deep Plaque Precision US',
+    description:
+      'Engineered with a medical-grade piston pump, 2,000 pulses/min, 4 modes, 320ml tank, and 60-day battery. Free US shipping.',
+    images: ['/assets_ref/flosser/gallery/miroooo-water-flosser-premium-black-white-duo-uk.webp'],
   },
 };
 
@@ -28,7 +35,7 @@ export default async function Page(props: {
     name: 'Miroooo Water Flosser',
     description:
       'Engineered with a medical-grade piston pump, 2,000 pulses/min, 4 modes, 320ml tank, and 60-day battery. Free US shipping.',
-    image: ['https://miroooo.us/assets_ref/flosser/gallery/miroooo-water-flosser-black-white-duo.webp'],
+    image: ['https://miroooo.us/assets_ref/flosser/gallery/miroooo-water-flosser-premium-black-white-duo-uk.webp'],
     brand: {
       '@type': 'Brand',
       name: 'Miroooo',
@@ -36,7 +43,7 @@ export default async function Page(props: {
     offers: {
       '@type': 'Offer',
       url: 'https://miroooo.us/products/miroooo-water-flosser',
-      price: '69.00',
+      price: '85.00',
       priceCurrency: 'USD',
       itemCondition: 'https://schema.org/NewCondition',
       availability: 'https://schema.org/InStock',

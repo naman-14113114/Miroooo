@@ -20,9 +20,9 @@ const FAQS: FaqItem[] = [
   },
   {
     id: 'faq-2',
-    question: 'What is the UK shipping policy and delivery timeframe?',
+    question: 'What is the US shipping policy and delivery timeframe?',
     answerHtml: `
-      <p>Tracked delivery costs £2.99 on orders below £49 and is free on orders of £49 or more after discounts. Orders are processed within <strong>1 to 3 business days</strong> and dispatched with a premier tracked courier service.</p>
+      <p>Tracked delivery costs $2.99 on orders below $59 and is free on orders of $59 or more after discounts. Orders are processed within <strong>1 to 3 business days</strong> and dispatched with a premier tracked courier service.</p>
       <p>Once dispatched, standard delivery transit takes <strong>3 to 10 business days</strong>. You will receive an automated dispatch notification with your tracking link as soon as the courier scans your parcel. Read our full <a href="/policies/shipping-policy">Shipping Policy</a> for complete details.</p>
     `,
   },
@@ -32,7 +32,7 @@ const FAQS: FaqItem[] = [
     answerHtml: `
       <p>Choosing the right model depends on your routine and feature preferences:</p>
       <p>&bull; <strong><a href="/products/miroooo-x">Miroooo X1</a>:</strong> Our lightweight, minimalist sonic toothbrush designed for effortless everyday precision, featuring essential cleaning power, whisper-quiet operation, and long battery life.</p>
-      <p>&bull; <strong><a href="/products/miroooo-x2">Miroooo X2</a>:</strong> Our flagship model crafted with an aerospace-grade aluminium body, offering multi-mode sonic cleaning routines, deeper plaque removal, and refined haptic quadrant pacing.</p>
+      <p>&bull; <strong><a href="/products/miroooo-x2">Miroooo X2</a>:</strong> Our flagship model crafted with an aerospace-grade aluminum body, offering multi-mode sonic cleaning routines, deeper plaque removal, and refined haptic quadrant pacing.</p>
       <p>Take our quick, interactive <a href="/pages/dentalcare-quiz">Dental Care Quiz</a> to compare X1 and X2 using your brushing preferences and daily routine. It provides general product guidance, not a dental diagnosis.</p>
     `,
   },
@@ -48,14 +48,14 @@ const FAQS: FaqItem[] = [
     id: 'faq-5',
     question: 'What are the shipping costs?',
     answerHtml: `
-      <p>Tracked delivery costs £2.99 on orders below £49 and is free on orders of £49 or more after discounts.</p>
+      <p>Tracked delivery costs $2.99 on orders below $59 and is free on orders of $59 or more after discounts.</p>
     `,
   },
   {
     id: 'faq-6',
     question: 'How do I care for and maintain my Miroooo toothbrush?',
     answerHtml: `
-      <p>To keep your toothbrush in optimal condition, rinse the brush head thoroughly after each use and allow it to dry upright. Wipe the aluminium handle with a damp cloth as needed and recharge via USB-C when the battery indicator indicates low power.</p>
+      <p>To keep your toothbrush in optimal condition, rinse the brush head thoroughly after each use and allow it to dry upright. Wipe the aluminum handle with a damp cloth as needed and recharge via USB-C when the battery indicator indicates low power.</p>
     `,
   },
   {
@@ -85,7 +85,7 @@ const FAQS: FaqItem[] = [
     id: 'faq-10',
     question: 'What type of payments do you accept?',
     answerHtml: `
-      <p>We accept all major payment methods including Visa, Mastercard, American Express, Maestro, JCB, PayPal, Apple Pay, and Google Pay. All transactions are billed in British Pounds (GBP).</p>
+      <p>We accept all major payment methods including Visa, Mastercard, American Express, Maestro, JCB, Apple Pay, and Google Pay. All transactions are billed in US Dollars (USD).</p>
     `,
   },
   {
@@ -101,7 +101,7 @@ const FAQS: FaqItem[] = [
     question: 'How can I contact customer service?',
     answerHtml: `
       <p>Our customer care team is available to assist you with order inquiries, product guidance, and customer support. You can reach us via our <a href="/pages/contact-us#contact-form">Contact Form</a> or by emailing <a href="mailto:support@trymiroooo.com">support@trymiroooo.com</a>.</p>
-      <p>Our support desk is open Monday to Friday, 9:00 AM – 6:00 PM GMT.</p>
+      <p>Our support desk is open Monday to Friday, 9:00 AM – 5:00 PM Eastern Time.</p>
     `,
   },
 ];
@@ -190,7 +190,7 @@ export function FaqsPage() {
         {/* Bottom Help Center Box */}
         <div className="faq-helpbox">
           <h3 className="faq-helpbox__title">Still have questions?</h3>
-          <p className="faq-helpbox__subtitle">Our support desk is here for you Mon – Fri: 9:00 AM – 6:00 PM GMT.</p>
+          <p className="faq-helpbox__subtitle">Our support desk is here for you Mon – Fri: 9:00 AM – 5:00 PM Eastern Time.</p>
 
           <div className="faq-helpbox__actions">
             <a href="mailto:support@trymiroooo.com" className="faq-action-btn faq-action-btn--email">

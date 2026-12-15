@@ -1,11 +1,11 @@
 const BRUSH_MARQUEE_ITEMS = [
-  'Free shipping on orders £49+',
+  'Free shipping on orders $59+',
   'Easy return and refund',
   'Ultra Light Weight',
 ];
 
 const FLOSSER_MARQUEE_ITEMS = [
-  'Free shipping on orders £49+',
+  'Free shipping on orders $59+',
   'Easy return and refund',
   'IPX7 Waterproof & 60-Day Battery',
 ];
@@ -39,4 +39,3 @@ export function ShippingMarquee({ isFlosser = false }: ShippingMarqueeProps) {
     </div>
   );
 }
-

@@ -252,8 +252,8 @@ export function SmileCoach() {
                       />
                       <span className="model-option__media">
                         <img
-                          src="/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-silver-upright-grip.webp"
-                          alt="Silver Miroooo X2 toothbrush held upright"
+                          src="/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-silver-global-dental-innovation-award.webp"
+                          alt="Miroooo X2 Sonic Electric Toothbrush Silver with travel case and wall mount"
                           width={1000}
                           height={1000}
                         />

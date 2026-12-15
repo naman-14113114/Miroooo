@@ -76,10 +76,8 @@ export const DRAWER_MENU = {
     brushes: [
       { label: 'Miroooo X2', href: '/products/miroooo-x2', badge: 'Flagship' },
       { label: 'Miroooo X1', href: '/products/miroooo-x' },
-      { label: 'Miroooo Water Flosser', href: '/products/miroooo-water-flosser', badge: 'New' },
     ],
     accessories: [
-      { label: 'Miroooo Water Flosser', href: '/products/miroooo-water-flosser', badge: 'New' },
       { label: 'Miroooo X2 Heads', href: '/products/miroooo-x2-heads' },
       { label: 'Miroooo X1 Heads', href: '/products/miroooo-x1-heads' },
       { label: 'Luxury Travel Case', href: '/products/travel-case' },
@@ -102,7 +100,6 @@ export const FOOTER_NAV = {
     links: [
       { label: 'Miroooo X2 Flagship', href: '/products/miroooo-x2' },
       { label: 'Miroooo X1 Essential', href: '/products/miroooo-x' },
-      { label: 'Miroooo Water Flosser', href: '/products/miroooo-water-flosser' },
       { label: 'Miroooo X2 Heads (2-Pack)', href: '/products/miroooo-x2-heads' },
       { label: 'Miroooo X1 Heads (2-Pack)', href: '/products/miroooo-x1-heads' },
       { label: 'Luxury Travel Case', href: '/products/travel-case' },
@@ -144,6 +141,6 @@ export const FOOTER_NAV = {
     address: '131 Continental Dr Suite 305, Newark, DE 19713, USA',
     email: 'support@trymiroooo.com',
     hours: 'Monday – Friday: 9:00 AM – 5:00 PM Eastern Time',
-    announcement: 'Free Tracked US Delivery across all England, Scotland, Wales & Northern Ireland.',
+    announcement: 'Free Tracked US Delivery on orders $59+ across the United States.',
   },
 };

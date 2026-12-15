@@ -219,7 +219,7 @@ export async function lookupCJTracking(query: string): Promise<TrackingData | nu
     ...stageData(stage), estimatedDelivery: latest?.stage === 'DELIVERED' ? latest.date : '',
     ...(/\b(failed|unsuccessful|unable to deliver|delivery attempt(?:ed)?|attempted delivery|returned|return to sender|cancelled|exception)\b/i.test(latest?.title || summary)
       ? {status: 'Delivery issue' as const} : {}),
-    timeline: events.map(({ timestamp, ...event }) => event),
+    timeline: events.map(({ title, description, date, completed, stage: eventStage }) => ({ title, description, date, completed, stage: eventStage })),
     checkedAt: new Date(checkedAt).toISOString(), stale,
   };
 }
@@ -255,5 +255,3 @@ export function parseCarrierTimestamp(value: string): number | null {
   const result = m[8] ? Date.parse(value.replace(" ", "T")) : timestamp;
   return Number.isFinite(result) ? result : null;
 }
-
-

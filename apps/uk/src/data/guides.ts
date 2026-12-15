@@ -24,7 +24,7 @@ export const GUIDES: Record<string, GuideItem> = {
     meta: 'Miroooo Editorial Team · Updated 1 September 2026 · 7 min read',
     metaTitle: 'Sonic vs Oscillating Electric Toothbrushes | Miroooo',
     metaDescription: 'Compare sonic and oscillating electric toothbrushes: how they move, what research says, and which practical features matter most for daily brushing.',
-    canonical: 'https://www.trymiroooo.com/guides/sonic-vs-oscillating-electric-toothbrush',
+    canonical: 'https://www.miroooo.us/guides/sonic-vs-oscillating-electric-toothbrush',
     shortAnswer: 'A sonic brush uses rapid side-to-side bristle movement, usually with a familiar elongated head. An oscillating-rotating brush uses a smaller round head that moves back and forth around each tooth. Both can clean effectively. The most useful choice is the brush you can guide comfortably for about two minutes, twice a day, using fluoride toothpaste.',
     contentHtml: `
       <h2>How the movements differ</h2>
@@ -89,7 +89,7 @@ export const GUIDES: Record<string, GuideItem> = {
     meta: 'Miroooo Editorial Team · Updated 1 September 2026 · 5 min read',
     metaTitle: 'How Often to Replace an Electric Toothbrush Head | Miroooo',
     metaDescription: 'Replace an electric toothbrush head every three to four months—or sooner when bristles are frayed. Learn the signs and build an easy reminder.',
-    canonical: 'https://www.trymiroooo.com/guides/how-often-replace-electric-toothbrush-head',
+    canonical: 'https://www.miroooo.us/guides/how-often-replace-electric-toothbrush-head',
     shortAnswer: 'The American Dental Association recommends replacing a toothbrush about every three to four months, or sooner if the bristles are visibly matted or frayed. Apply the same check to a removable electric toothbrush head.',
     contentHtml: `
       <h2>Why the date is only a guide</h2>
@@ -126,7 +126,7 @@ export const GUIDES: Record<string, GuideItem> = {
     meta: 'Miroooo Editorial Team · Updated 1 September 2026 · 6 min read',
     metaTitle: 'How to Use a Two-Minute Toothbrush Timer | Miroooo',
     metaDescription: 'Use a two-minute electric toothbrush timer by splitting your mouth into four 30-second zones, while cleaning every outer, inner and chewing surface.',
-    canonical: 'https://www.trymiroooo.com/guides/how-to-use-two-minute-toothbrush-timer',
+    canonical: 'https://www.miroooo.us/guides/how-to-use-two-minute-toothbrush-timer',
     shortAnswer: 'Divide your mouth into upper right, upper left, lower right and lower left. Spend roughly 30 seconds in each zone, moving slowly across the outer, inner and chewing surfaces. The NHS recommends brushing with fluoride toothpaste twice a day for about two minutes, including last thing before bed.',
     contentHtml: `
       <h2>The four-zone method</h2>
@@ -187,7 +187,7 @@ export const GUIDES: Record<string, GuideItem> = {
     meta: 'Miroooo Editorial Team · Updated 1 September 2026 · 6 min read',
     metaTitle: 'Electric Toothbrush Travel Guide & Packing Checklist | Miroooo',
     metaDescription: 'Pack an electric toothbrush for travel with a simple checklist for charging, ventilation, accidental activation and current lithium-battery guidance.',
-    canonical: 'https://www.trymiroooo.com/guides/electric-toothbrush-travel-guide',
+    canonical: 'https://www.miroooo.us/guides/electric-toothbrush-travel-guide',
     shortAnswer: 'Charge the handle, let the head dry, pack it in a ventilated protective case, prevent the power button being pressed, bring the correct cable and check your airline’s current rules for battery-powered devices.',
     contentHtml: `
       <h2>Before you leave</h2>

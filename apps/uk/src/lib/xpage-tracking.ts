@@ -133,8 +133,8 @@ export async function lookupXPageTracking(rawQuery: string, barcode = false): Pr
   const items = variants.filter(variant => typeof variant.title === 'string' && Number.isSafeInteger(variant.quantity) && variant.quantity > 0)
     .map(variant => ({ title: variant.title, quantity: variant.quantity, variant: variant.options }));
   const orderDate = order.created_at
-    ? new Date(order.created_at * 1000).toLocaleDateString('en-GB', {
-        timeZone: 'Europe/London', day: 'numeric', month: 'long', year: 'numeric',
+    ? new Date(order.created_at * 1000).toLocaleDateString('en-US', {
+        timeZone: 'America/New_York', day: 'numeric', month: 'long', year: 'numeric',
       })
     : '';
   const destination = [order.customer_city, order.customer_country?.name].filter(Boolean).join(', ');

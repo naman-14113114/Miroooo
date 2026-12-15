@@ -37,16 +37,20 @@ for (const file of ukSource) {
   }
 }
 const products = read('apps/uk/src/data/products.ts');
+const commerce = read('apps/uk/src/lib/commerce.ts');
 const cart = read('apps/uk/src/lib/cart.ts');
-for (const value of ["price: 69.0", "compareAt: 139.0", "price: 128.0", "price: 177.0", "freeHeadsCount: 2"]) {
-  check(products.includes(value), `Current GBP offer value: ${value}`);
+for (const value of ['US_BRUSH_PRICE', 'US_BRUSH_COMPARE_AT', 'US_PAIR_PRICE', 'US_TRIPLE_PRICE', 'freeHeadsCount: 2']) {
+  check(products.includes(value), `Current US USD offer symbol: ${value}`);
 }
-for (const value of ['normalizeCartItems', 'Math.round(brushSubtotal * 0.1)', 'x1Count * 69', 'x2Count * 69']) {
+for (const value of ['US_BRUSH_PRICE = 85', 'US_BRUSH_COMPARE_AT = 169', 'US_HEADS_PRICE = 13', 'US_FREE_SHIPPING_THRESHOLD_CENTS = 5900']) {
+  check(commerce.includes(value), `Current US USD commerce value: ${value}`);
+}
+for (const value of ['normalizeCartItems', 'Math.round(brushSubtotal * promoPercent) / 100', 'US_PAIR_PRICE', 'US_TRIPLE_PRICE']) {
   check(cart.includes(value), `Canonical cart rule: ${value}`);
 }
 const checkout = read('apps/uk/src/app/api/checkout/prepare/route.ts');
 const checkoutAdapter = read('apps/uk/src/lib/checkout.ts');
-check(checkout.includes('prepareUKCheckout') && checkoutAdapter.includes('assertCheckoutOrderQuote'), 'UK checkout compares the generated live GBP order');
+check(checkout.includes('prepareUSCheckout') && checkoutAdapter.includes('assertCheckoutOrderQuote'), 'US checkout compares the generated live USD order');
 for (const clip of ['miroooo-x1-sonic-electric-toothbrush-unboxing-customer-reel', 'miroooo-x1-sonic-electric-toothbrush-complete-unboxing-reel', 'miroooo-8', 'V4', 'miroooo-6', 'miroooo-5']) {
   const poster = join(publicRoot, 'assets_ref/x/reels', `${clip}-poster.webp`);
   check(existsSync(poster) && statSync(poster).size > 0, `UK reel poster: ${clip}`);

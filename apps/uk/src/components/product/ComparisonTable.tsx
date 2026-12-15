@@ -1,5 +1,7 @@
 'use client';
 
+import { US_BRUSH_COMPARE_AT, US_BRUSH_PRICE } from '@/lib/commerce';
+import { formatPriceAmount } from '@/lib/money';
 import React from 'react';
 
 interface ComparisonTableProps {
@@ -7,8 +9,8 @@ interface ComparisonTableProps {
 }
 
 export function ComparisonTable({ isX2 = true }: ComparisonTableProps) {
-  const currentPrice = '£69';
-  const oldPrice = '£139';
+  const currentPrice = formatPriceAmount(US_BRUSH_PRICE);
+  const oldPrice = formatPriceAmount(US_BRUSH_COMPARE_AT);
   const modelName = isX2 ? 'Miroooo X2' : 'Miroooo X1';
   const winnerImg = isX2
     ? '/assets_ref/x2/miroooo-x2-sonic-electric-toothbrush-comparison.webp'
@@ -434,7 +436,7 @@ export function ComparisonTable({ isX2 = true }: ComparisonTableProps) {
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="#ef4444"/><path d="M7 7L13 13M13 7L7 13" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
               </div>
               <div className="miroooo-comp-cell miroooo-comp-cell--price">
-                <span style={{ fontSize: '1.1rem', fontWeight: 700, color: 'rgba(255,255,255,0.85)' }}>£149</span>
+                <span style={{ fontSize: '1.1rem', fontWeight: 700, color: 'rgba(255,255,255,0.85)' }}>Varies by retailer</span>
               </div>
             </div>
 
@@ -471,7 +473,7 @@ export function ComparisonTable({ isX2 = true }: ComparisonTableProps) {
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="#ef4444"/><path d="M7 7L13 13M13 7L7 13" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
               </div>
               <div className="miroooo-comp-cell miroooo-comp-cell--price">
-                <span style={{ fontSize: '1.1rem', fontWeight: 700, color: 'rgba(255,255,255,0.85)' }}>£219</span>
+                <span style={{ fontSize: '1.1rem', fontWeight: 700, color: 'rgba(255,255,255,0.85)' }}>Varies by retailer</span>
               </div>
             </div>
 
@@ -508,7 +510,7 @@ export function ComparisonTable({ isX2 = true }: ComparisonTableProps) {
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="#ef4444"/><path d="M7 7L13 13M13 7L7 13" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
               </div>
               <div className="miroooo-comp-cell miroooo-comp-cell--price">
-                <span style={{ fontSize: '1.1rem', fontWeight: 700, color: 'rgba(255,255,255,0.85)' }}>£85</span>
+                <span style={{ fontSize: '1.1rem', fontWeight: 700, color: 'rgba(255,255,255,0.85)' }}>Varies by retailer</span>
               </div>
             </div>
           </div>
@@ -675,13 +677,13 @@ export function ComparisonTable({ isX2 = true }: ComparisonTableProps) {
                   </div>
                 </div>
                 <div className="miroooo-comp-m-val-cell">
-                  <span className="miroooo-comp-m-price-competitor">£149</span>
+                  <span className="miroooo-comp-m-price-competitor">Varies by retailer</span>
                 </div>
                 <div className="miroooo-comp-m-val-cell">
-                  <span className="miroooo-comp-m-price-competitor">£219</span>
+                  <span className="miroooo-comp-m-price-competitor">Varies by retailer</span>
                 </div>
                 <div className="miroooo-comp-m-val-cell">
-                  <span className="miroooo-comp-m-price-competitor">£85</span>
+                  <span className="miroooo-comp-m-price-competitor">Varies by retailer</span>
                 </div>
               </div>
             </div>

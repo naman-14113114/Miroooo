@@ -1,4 +1,4 @@
-// Gallery and lower-section assets from the current GoBrush colour variants.
+// Gallery and lower-section assets from the current GoBrush color variants.
 export const x2Gallery = {
   "Silver": {
     "images": [
@@ -62,8 +62,8 @@ export const x2Gallery = {
   },
   "Pink": {
     "images": [
-      "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-pink-global-dental-innovation-award.webp",
-      "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-pink-upright-grip.webp?v=pink-v3",
+      "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-pink-global-dental-innovation-award.webp?v=7d4ea385ff31",
+      "/assets_ref/x2/gallery/miroooo-x2-rose-pink-sonic-electric-toothbrush-lightweight-handle.webp",
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-luxury-travel-case-lifestyle.webp",
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-pink-ipx7-waterproof-submersion.webp",
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-pink-45-degree-bass-sweep-action.webp",
@@ -78,8 +78,8 @@ export const x2Gallery = {
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-pink-smile-coach-app.webp"
     ],
     "thumbnails": [
-      "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-pink-global-dental-innovation-award.webp",
-      "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-pink-upright-grip.webp?v=pink-v3",
+      "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-pink-global-dental-innovation-award.webp?v=7d4ea385ff31",
+      "/assets_ref/x2/gallery/miroooo-x2-rose-pink-sonic-electric-toothbrush-lightweight-handle.webp",
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-luxury-travel-case-lifestyle.webp",
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-pink-ipx7-waterproof-submersion.webp",
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-pink-45-degree-bass-sweep-action.webp",
@@ -95,7 +95,7 @@ export const x2Gallery = {
     ],
     "alts": [
       "Miroooo X2 Sonic Electric Toothbrush Pink with Global Dental Innovation 2026 Award and Luxury Travel Case",
-      "Miroooo X2 Sonic Electric Toothbrush Pink Upright Grip in Hand",
+      "Miroooo X2 rose pink sonic electric toothbrush held in two hands, showing the brush head and power button",
       "Miroooo X2 Sonic Electric Toothbrush Luxury Travel Case Lifestyle Presentation",
       "Miroooo X2 Sonic Electric Toothbrush Pink IPX7 Full Immersion Waterproof Design",
       "Miroooo X2 Sonic Electric Toothbrush Pink 45-Degree Bass Sweep Method Sonic Vibration",
@@ -128,6 +128,7 @@ export const x2Gallery = {
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-grey-in-hand.webp",
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-grey-smart-microchip-architecture.webp",
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-grey-precision-bristle-head-halo-ring.webp",
+      "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-grey-stone-vanity.webp",
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-aerospace-aluminum-body.webp",
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-handbag-travel-case.webp",
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-ventilated-travel-case.webp",
@@ -144,6 +145,7 @@ export const x2Gallery = {
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-grey-in-hand.webp",
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-grey-smart-microchip-architecture.webp",
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-grey-precision-bristle-head-halo-ring.webp",
+      "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-grey-stone-vanity.webp",
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-aerospace-aluminum-body.webp",
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-handbag-travel-case.webp",
       "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-ventilated-travel-case.webp",
@@ -160,6 +162,7 @@ export const x2Gallery = {
       "Miroooo X2 Sonic Electric Toothbrush Grey Dynamic Grip in Hand",
       "Miroooo X2 Sonic Electric Toothbrush Grey Intelligent Microprocessor and Internal Circuitry",
       "Miroooo X2 Sonic Electric Toothbrush Grey Precision DuPont Bristle Head and LED Halo Ring",
+      "Miroooo X2 Sonic Electric Toothbrush Grey on Stone Vanity",
       "Miroooo X2 Sonic Electric Toothbrush Aerospace Grade Aluminum Alloy Finish",
       "Miroooo X2 Sonic Electric Toothbrush Portable Luxury Travel Case in Handbag",
       "Miroooo X2 Sonic Electric Toothbrush Ventilated Protective Travel Case",
@@ -168,7 +171,7 @@ export const x2Gallery = {
     ],
     "modeImages": {
       "standard": "/assets_ref/x2/modes/miroooo-x2-sonic-grey-standard-cleaning-mode-green-led.webp",
-      "whitening": "/assets_ref/x2/modes/miroooo-x2-sonic-grey-whitening-mode-purple-led.webp",
+      "whitening": "/assets_ref/x2/modes/miroooo-x2-sonic-whitening-mode-purple-led.webp",
       "deepClean": "/assets_ref/x2/modes/miroooo-x2-sonic-grey-deep-cleansing-mode-blue-led.webp"
     },
     "wallMountedImage": "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-grey-wall-mounted-storage.webp",

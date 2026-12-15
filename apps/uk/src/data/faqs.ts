@@ -16,9 +16,9 @@ export const FAQS_GENERAL: FaqItem[] = [
   {
     id: 'shipping-policy',
     category: 'Shipping & Delivery',
-    question: 'What is the UK shipping policy and delivery timeframe?',
+    question: 'What is the US shipping policy and delivery timeframe?',
     answer:
-      'Tracked delivery costs £2.99 on orders below £49 and is free on orders of £49 or more after discounts. Orders are processed within 1 to 3 business days, and standard tracked delivery transit takes 3 to 10 business days. You will receive an automated dispatch notification with your tracking link as soon as the courier scans your parcel.',
+      'Tracked delivery costs $2.99 on orders below $59 and is free on orders of $59 or more after discounts. Orders are processed within 1 to 3 business days, and standard tracked delivery transit takes 3 to 10 business days. You will receive an automated dispatch notification with your tracking link as soon as the courier scans your parcel.',
   },
   {
     id: 'choosing-brush',
@@ -32,21 +32,21 @@ export const FAQS_GENERAL: FaqItem[] = [
     category: 'Returns & Orders',
     question: 'How do I place my order?',
     answer:
-      'Simply choose your preferred model, colour, and bundle tier in our shop or product page, click Add to Cart, and complete checkout through our secure payment gateway.',
+      'Simply choose your preferred model, color, and bundle tier in our shop or product page, click Add to Cart, and complete checkout through our secure payment gateway.',
   },
   {
     id: 'shipping-costs',
     category: 'Shipping & Delivery',
     question: 'What are the shipping costs?',
     answer:
-      'Tracked delivery costs £2.99 on orders below £49 and is free on orders of £49 or more after discounts.',
+      'Tracked delivery costs $2.99 on orders below $59 and is free on orders of $59 or more after discounts.',
   },
   {
     id: 'care-maintenance',
     category: 'Care & Battery',
     question: 'How do I care for and maintain my Miroooo toothbrush?',
     answer:
-      'To keep your toothbrush in optimal condition, rinse the brush head thoroughly under running water after each use and allow it to air-dry upright. Wipe the aerospace aluminium handle with a damp cloth as needed and recharge via USB-C when the battery indicator signals low power.',
+      'To keep your toothbrush in optimal condition, rinse the brush head thoroughly under running water after each use and allow it to air-dry upright. Wipe the aerospace aluminum handle with a damp cloth as needed and recharge via USB-C when the battery indicator signals low power.',
   },
   {
     id: 'head-replacement',
@@ -67,14 +67,14 @@ export const FAQS_GENERAL: FaqItem[] = [
     category: 'Shipping & Delivery',
     question: "My tracking number isn't updating yet",
     answer:
-      'Tracking links usually take 24 to 72 hours after carrier handover to update in courier systems. If no scan update appears after this timeframe, reach out to our UK support desk at support@trymiroooo.com and we will investigate immediately.',
+      'Tracking links usually take 24 to 72 hours after carrier handover to update in courier systems. If no scan update appears after this timeframe, reach out to our US support desk at support@trymiroooo.com and we will investigate immediately.',
   },
   {
     id: 'payment-methods',
     category: 'Payments & Security',
     question: 'What types of payment do you accept?',
     answer:
-      'We accept Visa, Mastercard, American Express, Maestro, JCB, PayPal, Apple Pay, and Google Pay in GBP.',
+      'We accept Visa, Mastercard, American Express, Maestro, JCB, Apple Pay, and Google Pay in US Dollars (USD).',
   },
   {
     id: 'security',
@@ -88,7 +88,7 @@ export const FAQS_GENERAL: FaqItem[] = [
     category: 'Returns & Orders',
     question: 'How can I contact customer service?',
     answer:
-      'Reach our London UK support desk at support@trymiroooo.com or via our Contact Us page. Our hours are Monday through Friday, 9:00 AM to 5:00 PM GMT.',
+      'Reach our US support desk at support@trymiroooo.com or via our Contact Us page. Our hours are Monday through Friday, 9:00 AM to 5:00 PM Eastern Time.',
   },
 ];
 
@@ -115,7 +115,7 @@ export const PRODUCT_FAQS_X2: FaqItem[] = [
     id: 'x2-contents',
     question: 'What is included in the box?',
     answer:
-      'Each Miroooo X2 includes the CNC anodized aluminium handle, 1x DuPont™ Bass-sweep brush head, 1x luxury magnetic wall & mirror dock, 1x slim magnetic travel case, 1x USB-C fast charging cable, and a 2-year warranty card.',
+      'Each Miroooo X2 includes the CNC anodized aluminum handle, 1x DuPont™ Bass-sweep brush head, 1x luxury magnetic wall & mirror dock, 1x slim magnetic travel case, 1x USB-C fast charging cable, and a 2-year warranty card.',
   },
 ];
 

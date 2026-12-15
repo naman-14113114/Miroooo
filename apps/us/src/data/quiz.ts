@@ -62,7 +62,7 @@ export const QUIZ_STEPS: QuizStep[] = [
         id: 'bulky-electric',
         value: 'bulky-electric',
         title: 'Bulky / heavy electric toothbrush (e.g. Oral-B / Philips)',
-        subtitle: 'Replace loud, heavy plastic units with a 51g aluminium unibody',
+        subtitle: 'Replace loud, heavy plastic units with a 51g aluminum unibody',
       },
       {
         id: 'slim-sonic',
@@ -145,14 +145,14 @@ export const QUIZ_STEPS: QuizStep[] = [
   {
     step: 5,
     name: 'finish',
-    legend: 'Select your preferred finish & setup:',
-    description: 'Choose your anodised aluminium unibody colour or multi-instrument set.',
+    legend: 'Select your preferred finish:',
+    description: 'Choose your anodized aluminum unibody color.',
     options: [
       {
         id: 'silver',
         value: 'silver',
-        title: 'Matte Silver (Aerospace aluminium precision)',
-        subtitle: 'Classic spacecraft-grade brushed aluminium unibody',
+        title: 'Matte Silver (Aerospace aluminum precision)',
+        subtitle: 'Classic spacecraft-grade brushed aluminum unibody',
       },
       {
         id: 'grey',
@@ -164,13 +164,7 @@ export const QUIZ_STEPS: QuizStep[] = [
         id: 'pink',
         value: 'pink',
         title: 'Rose Pink (Warm satin metallic)',
-        subtitle: 'Warm champagne rose gold anodised aluminium',
-      },
-      {
-        id: 'bundle-two',
-        value: 'bundle-two',
-        title: 'Bundle for Two (His & Hers set with extra savings)',
-        subtitle: '2x Complete sets + Complimentary 2x Extra Brush Heads (bundle saving included)',
+        subtitle: 'Warm champagne rose gold anodized aluminum',
       },
     ],
   },

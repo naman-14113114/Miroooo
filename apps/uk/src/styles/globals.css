@@ -575,3 +575,687 @@ header.header--halloween {
   backdrop-filter: blur(16px) !important;
   -webkit-backdrop-filter: blur(16px) !important;
 }
+
+/* =========================================================
+   CART & DRAWER CRO COMPONENTS (Desktop + Mobile + All Markets)
+   ========================================================= */
+.miroooo-progress-card {
+  padding: 18px 22px !important;
+}
+
+.miroooo-cro-progress--drawer {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 14px;
+  padding: 14px 14px 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.miroooo-cro-progress--drawer .rewards-card-title {
+  font-size: 0.82rem;
+}
+
+.miroooo-cro-progress--drawer .rewards-card-subtitle {
+  font-size: 0.74rem;
+}
+
+.miroooo-cro-progress--drawer .rewards-progress-node {
+  box-shadow: 0 0 0 3px #ffffff;
+}
+
+.miroooo-second-brush-card {
+  position: relative;
+  background: #e6e6e6;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 20px;
+  padding: 20px 22px 18px;
+  margin-top: 10px;
+  color: #111111;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.miroooo-second-brush-card--drawer {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 16px 14px 14px;
+  margin-top: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.miroooo-extra-brush-seal {
+  position: absolute !important;
+  top: -16px !important;
+  right: 8px !important;
+  z-index: 20 !important;
+  pointer-events: none !important;
+}
+
+.miroooo-second-brush-card--drawer .miroooo-extra-brush-seal {
+  top: -14px !important;
+  right: 4px !important;
+}
+
+.miroooo-second-brush-card .tier-popular-seal {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.32)) !important;
+}
+
+.miroooo-second-brush-card .tier-popular-seal svg {
+  width: 90px !important;
+  height: 58px !important;
+}
+
+.miroooo-second-brush-card--drawer .tier-popular-seal svg {
+  width: 82px !important;
+  height: 52px !important;
+}
+
+.miroooo-second-brush-card__eyebrow {
+  margin-bottom: 10px;
+  padding-right: 86px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #444444;
+}
+
+.miroooo-second-brush-card__body {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.miroooo-second-brush-media {
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  display: block;
+}
+
+.miroooo-second-brush-card--drawer .miroooo-second-brush-media {
+  width: 64px;
+  height: 64px;
+}
+
+.miroooo-second-brush-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.miroooo-second-brush-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.miroooo-second-brush-title {
+  margin: 0;
+  padding-right: 76px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #000000;
+  line-height: 1.3;
+}
+
+.miroooo-second-brush-card--drawer .miroooo-second-brush-title {
+  padding-right: 68px;
+}
+
+.miroooo-second-brush-sub {
+  margin: 4px 0 12px;
+  font-size: 0.79rem;
+  color: #444444;
+  line-height: 1.4;
+}
+
+.miroooo-second-brush-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+/* Exact Product Page Color Swatches (shared cleanly on Cart & Drawer) */
+.miroooo-pdp-swatch-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.miroooo-pdp-swatch-label {
+  font-size: 0.76rem;
+  color: #444444;
+  font-weight: 500;
+}
+
+.miroooo-pdp-swatch-label strong {
+  color: #111111;
+  font-weight: 700;
+}
+
+.brush-color-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.miroooo-second-brush-card .color-swatch-btn,
+.miroooo-empty-card .color-swatch-btn {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(0, 0, 0, 0.18) !important;
+  position: relative !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  outline: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.miroooo-second-brush-card .color-swatch-btn:hover,
+.miroooo-empty-card .color-swatch-btn:hover {
+  transform: scale(1.1) !important;
+}
+
+.color-swatch-btn.swatch-silver,
+.color-swatch-btn[data-color="Silver"] {
+  background: linear-gradient(135deg, #f0f2f5 0%, #cbd2da 25%, #ffffff 50%, #9aa1aa 75%, #d5dadf 100%) !important;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9), inset 0 -1px 2px rgba(0, 0, 0, 0.25), 0 2px 5px rgba(0, 0, 0, 0.2) !important;
+}
+
+.color-swatch-btn.swatch-pink,
+.color-swatch-btn[data-color="Pink"] {
+  background: linear-gradient(135deg, #fedbdf 0%, #e8a2af 25%, #fff0f2 50%, #c47685 75%, #e8aab5 100%) !important;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9), inset 0 -1px 2px rgba(0, 0, 0, 0.25), 0 2px 5px rgba(0, 0, 0, 0.2) !important;
+}
+
+.color-swatch-btn.swatch-grey,
+.color-swatch-btn[data-color="Grey"] {
+  background: linear-gradient(135deg, #8c919a 0%, #565a62 25%, #a1a6b0 50%, #3a3d43 75%, #6a6f78 100%) !important;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.5), inset 0 -1px 2px rgba(0, 0, 0, 0.4), 0 2px 5px rgba(0, 0, 0, 0.25) !important;
+}
+
+.miroooo-second-brush-card .color-swatch-btn.is-active,
+.miroooo-empty-card .color-swatch-btn.is-active {
+  border-color: transparent !important;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #000000 !important;
+  transform: scale(1.06) !important;
+}
+
+.miroooo-second-brush-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.miroooo-second-brush-price-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.miroooo-second-brush-price {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #000000;
+}
+
+.miroooo-second-brush-compare {
+  font-size: 0.84rem;
+  color: #666666;
+}
+
+.miroooo-second-brush-bundle-note {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #065f46;
+  background: #ecfdf5;
+  border: 1px solid rgba(5, 150, 105, 0.25);
+  padding: 2px 8px;
+  border-radius: 9999px;
+}
+
+/* Drawer Addon Card */
+.miroooo-drawer-addon {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.miroooo-drawer-addon__img {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #f3f3f3;
+  flex-shrink: 0;
+}
+
+.miroooo-drawer-addon__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.miroooo-drawer-addon__info strong {
+  font-size: 0.84rem;
+  color: #000000;
+  line-height: 1.25;
+}
+
+.miroooo-drawer-addon__info span {
+  font-size: 0.72rem;
+  color: #555555;
+  line-height: 1.3;
+}
+
+.miroooo-drawer-addon__cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.miroooo-drawer-addon__price {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #000000;
+}
+
+/* Empty Cart Best Sellers */
+.miroooo-cart-empty--cro {
+  padding: 16px 4px !important;
+  align-items: stretch !important;
+  text-align: left !important;
+  margin: 0 !important;
+}
+
+.miroooo-cart-empty--cro .miroooo-empty-title {
+  text-align: center;
+}
+
+.miroooo-empty-cro {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.miroooo-empty-cro--page {
+  max-width: 720px;
+  margin: 18px auto 0;
+}
+
+.miroooo-empty-rating-pill {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f3f4f6;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.miroooo-empty-cro--drawer .miroooo-empty-rating-pill {
+  background: #ffffff;
+  color: #111111;
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+.miroooo-stars {
+  color: #059669;
+  letter-spacing: 0.04em;
+}
+
+.miroooo-empty-promo-callout {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #6ee7b7;
+  background: rgba(5, 150, 105, 0.14);
+  border: 1px solid rgba(110, 231, 183, 0.3);
+  padding: 6px 14px;
+  border-radius: 9999px;
+  text-align: center;
+}
+
+.miroooo-empty-cro--drawer .miroooo-empty-promo-callout {
+  color: #065f46;
+  background: #ecfdf5;
+  border-color: rgba(5, 150, 105, 0.3);
+  font-size: 0.74rem;
+}
+
+.miroooo-empty-grid,
+.miroooo-empty-grid--two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  text-align: left;
+}
+
+.miroooo-empty-cro--drawer .miroooo-empty-grid,
+.miroooo-empty-cro--drawer .miroooo-empty-grid--two {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.miroooo-empty-card {
+  background: #e6e6e6;
+  color: #111111;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 18px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.miroooo-empty-cro--drawer .miroooo-empty-card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.miroooo-empty-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.miroooo-empty-card__eyebrow {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #444444;
+  text-transform: uppercase;
+}
+
+.miroooo-empty-card__badge {
+  font-size: 0.65rem;
+  font-weight: 800;
+  background: #000000;
+  color: #ffffff;
+  padding: 2px 8px;
+  border-radius: 9999px;
+}
+
+.miroooo-empty-card__main {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.miroooo-empty-card__media {
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+  display: block;
+}
+
+.miroooo-empty-cro--drawer .miroooo-empty-card__media {
+  width: 64px;
+  height: 64px;
+}
+
+.miroooo-empty-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.miroooo-empty-card__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.miroooo-empty-card__title {
+  display: block;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #000000;
+  text-decoration: none;
+}
+
+.miroooo-empty-card__sub {
+  margin: 3px 0 8px;
+  font-size: 0.75rem;
+  color: #555555;
+  line-height: 1.35;
+}
+
+.miroooo-empty-card__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.miroooo-empty-card__prices {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.miroooo-empty-card__prices strong {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #000000;
+}
+
+.miroooo-empty-card__prices s {
+  font-size: 0.78rem;
+  color: #666666;
+}
+
+.miroooo-empty-footer-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.miroooo-empty-quiz-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.miroooo-empty-cro--drawer .miroooo-empty-quiz-btn {
+  background: #000000;
+  color: #ffffff;
+  font-size: 0.8rem;
+  width: 100%;
+}
+
+.miroooo-empty-all-link {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #d1d5db;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.miroooo-empty-cro--drawer .miroooo-empty-all-link {
+  color: #222222;
+}
+
+/* Auto-Applied Offers & Promo Badges */
+.miroooo-auto-offers-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.miroooo-promo-chip__auto {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 9999px;
+  background: #059669;
+  color: #ffffff;
+}
+
+.miroooo-promo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 10px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #111111;
+}
+
+.miroooo-promo-chip__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.miroooo-promo-heads-note {
+  margin: 0;
+  font-size: 0.74rem;
+  color: #b45309;
+  line-height: 1.35;
+}
+
+/* Drawer Inline Promo Bar */
+.miroooo-drawer-promo-wrap {
+  margin-bottom: 10px;
+}
+
+.miroooo-drawer-promo-form {
+  display: flex;
+  gap: 6px;
+}
+
+.miroooo-drawer-promo-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  background: #ffffff;
+  color: #111111;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.miroooo-drawer-promo-btn {
+  height: 36px !important;
+  padding: 0 14px !important;
+  border-radius: 10px !important;
+  border: 0 !important;
+  background: #000000 !important;
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+}
+
+/* Trust Row Under CTA */
+.miroooo-cta-trust-stack {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 0.74rem;
+  color: #333333;
+  text-align: center;
+}
+
+.miroooo-cta-trust-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.miroooo-cta-trust-item svg {
+  color: #059669;
+}
+
+.miroooo-cta-trust-dot {
+  color: rgba(0, 0, 0, 0.35);
+}
+
+@media (max-width: 767px) {
+  .miroooo-empty-grid,
+  .miroooo-empty-grid--two {
+    grid-template-columns: 1fr;
+  }
+  .miroooo-second-brush-card {
+    padding: 16px 14px;
+  }
+  .miroooo-second-brush-card__body {
+    gap: 12px;
+  }
+  .miroooo-progress-card {
+    padding: 14px 16px !important;
+  }
+  .miroooo-second-brush-title {
+    padding-right: 78px;
+  }
+}

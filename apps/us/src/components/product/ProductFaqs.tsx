@@ -1,5 +1,6 @@
 'use client';
 
+import { usFaq } from '@/lib/us-copy';
 import React, { useState } from 'react';
 
 interface FaqItem {
@@ -44,7 +45,7 @@ const FAQS_X1: FaqItem[] = [
   {
     "id": "miroooo-x-faq-1",
     "question": "What sets Miroooo X1 apart?",
-    "answer": "<p>Miroooo X1 offers premium oral care with style. Powered by advanced acoustic technology with 32,000 vibrations per minute, it removes up to 10x more plaque than manual brushing, with an elegant unibody aluminium design, 60-day battery life, and ultra-quiet operation.</p>"
+    "answer": "<p>Miroooo X1 offers premium oral care with style. Powered by advanced acoustic technology with 32,000 vibrations per minute, it removes up to 10x more plaque than manual brushing, with an elegant unibody aluminum design, 60-day battery life, and ultra-quiet operation.</p>"
   },
   {
     "id": "miroooo-x-faq-2",
@@ -296,7 +297,7 @@ export function ProductFaqs({ isX2 = true, isFlosser = false, model }: ProductFa
               lineHeight: 1.6,
             }}
           >
-            Everything you need to know about {isX2 ? 'the new Miroooo X2 electric toothbrush' : 'the Miroooo X1 electric toothbrush'}, shipping, and return policies.
+            Everything you need to know about {isFlosserProduct ? 'the Miroooo Water Flosser' : (isX2 ? 'the new Miroooo X2 electric toothbrush' : 'the Miroooo X1 electric toothbrush')}, shipping, and return policies.
           </p>
         </div>
 
@@ -337,7 +338,7 @@ export function ProductFaqs({ isX2 = true, isFlosser = false, model }: ProductFa
                 <div className="faq-card__panel" id={`${faq.id}-panel`} role="region" aria-labelledby={`${faq.id}-trigger`} aria-hidden={!isOpen} inert={!isOpen}>
                     <div className="faq-card__panel-inner">
                       <div className="faq-card__divider"></div>
-                      <div className="faq-card__answer" dangerouslySetInnerHTML={{ __html: faq.answer }} />
+                      <div className="faq-card__answer" dangerouslySetInnerHTML={{ __html: usFaq(faq.question, faq.answer) }} />
                     </div>
                   </div>
               </div>

@@ -1,12 +1,23 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, useMemo, useCallback, useRef } from 'react';
-import { CartItem, CartTotals, calculateTotals, normalizeCartItems, VALID_PROMO_CODES } from '@/lib/cart';
-import { PRODUCTS } from '@/data/products';
+import {
+  CartItem,
+  CartTotals,
+  calculateTotals,
+  minimumCartQuantity,
+  normalizeCartItems,
+  knownPromoCode,
+  brushPromoPercent,
+  x2HeadsPurchaseOption,
+} from '@/lib/cart';
+import { getDefaultBrushColor, PRODUCTS } from '@/data/products';
 
 interface CartContextType {
   items: CartItem[];
   appliedPromoCodes: string[];
+  autoAppliedPromoCodes: string[];
+  pendingAutoPromo: string | null;
   giftMessage: string;
   isOpen: boolean;
   isCheckoutLoading: boolean;
@@ -18,7 +29,7 @@ interface CartContextType {
   updateQuantity: (id: string, quantity: number) => void;
   removeItem: (id: string) => void;
   clearCart: () => void;
-  applyPromoCode: (code: string) => { success: boolean; message: string };
+  applyPromoCode: (code: string, options?: { auto?: boolean }) => { success: boolean; message: string };
   removePromoCode: (code: string) => void;
   saveGiftMessage: (msg: string) => void;
   openCart: () => void;
@@ -30,12 +41,85 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 const LOCAL_STORAGE_CART_KEY = 'miroooo_cart';
+const LOCAL_STORAGE_EMPTY_KEY = 'miroooo_cart_empty';
 const LOCAL_STORAGE_PROMOS_KEY = 'miroooo_promo_codes';
+const LEGACY_PROMO_KEY = 'miroooo_promo_code';
+const SESSION_AUTO_PROMOS_KEY = 'miroooo_auto_applied_promos';
+const SESSION_PENDING_PROMO_KEY = 'miroooo_pending_auto_promo';
 const LOCAL_STORAGE_GIFT_MSG_KEY = 'miroooo_gift_message';
+const URL_PROMO_KEYS = ['promo', 'promoCode', 'promo_code', 'discount', 'discountCode', 'coupon'];
+
+const normalizeCode = (code: string) => code.trim().toUpperCase().replace(/\s+/g, '');
+
+function readSessionList(key: string): string[] {
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((c): c is string => typeof c === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function readUrlPromoCode(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    const params = new URLSearchParams(window.location.search);
+    for (const key of URL_PROMO_KEYS) {
+      const value = params.get(key);
+      if (value) {
+        const cleaned = normalizeCode(value);
+        if (knownPromoCode(cleaned)) return cleaned;
+      }
+    }
+  } catch {}
+  return '';
+}
+
+function readPromoCodes(key: string): string[] | null {
+  const saved = localStorage.getItem(key);
+  if (saved === null) return null;
+  try {
+    const parsed: unknown = JSON.parse(saved);
+    return Array.isArray(parsed) ? parsed.filter((code): code is string => typeof code === 'string') : null;
+  } catch {
+    return null;
+  }
+}
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const currentItems = useRef<CartItem[]>([]);
+  const receiveItems = useCallback((nextItems: CartItem[]) => {
+    currentItems.current = nextItems;
+    setItems(nextItems);
+  }, []);
   const [appliedPromoCodes, setAppliedPromoCodes] = useState<string[]>([]);
+  const currentPromos = useRef<string[]>([]);
+  const receivePromos = useCallback((codes: string[]) => {
+    currentPromos.current = codes;
+    setAppliedPromoCodes(codes);
+  }, []);
+  const [autoAppliedPromoCodes, setAutoAppliedPromoCodes] = useState<string[]>([]);
+  const currentAutoPromos = useRef<string[]>([]);
+  const saveAutoPromos = useCallback((codes: string[]) => {
+    currentAutoPromos.current = codes;
+    setAutoAppliedPromoCodes(codes);
+    try {
+      sessionStorage.setItem(SESSION_AUTO_PROMOS_KEY, JSON.stringify(codes));
+    } catch {}
+  }, []);
+  const [pendingAutoPromo, setPendingAutoPromo] = useState<string | null>(null);
+  const currentPendingAutoPromo = useRef<string | null>(null);
+  const savePendingAutoPromo = useCallback((code: string | null) => {
+    currentPendingAutoPromo.current = code;
+    setPendingAutoPromo(code);
+    try {
+      if (code) sessionStorage.setItem(SESSION_PENDING_PROMO_KEY, code);
+      else sessionStorage.removeItem(SESSION_PENDING_PROMO_KEY);
+    } catch {}
+  }, []);
   const [giftMessage, setGiftMessage] = useState<string>('');
   const [isOpen, setIsOpen] = useState(false);
   const [isCheckoutLoading, setIsCheckoutLoading] = useState(false);
@@ -53,66 +137,62 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => () => checkoutRequest.current?.abort(), []);
 
-  const loadCartFromStorage = useCallback(() => {
+  const loadPromosFromStorage = useCallback(() => {
     try {
-      // 1. Promo codes (strictly filtered to valid user codes, never auto-applied)
-      const storedPromos = localStorage.getItem(LOCAL_STORAGE_PROMOS_KEY);
-      if (storedPromos) {
-        try {
-          const parsed = JSON.parse(storedPromos);
-          if (Array.isArray(parsed)) {
-            const valid = parsed
-              .map((c) => String(c).trim().toUpperCase())
-              .filter((c) => VALID_PROMO_CODES.includes(c));
-            setAppliedPromoCodes(valid);
-            if (valid.length !== parsed.length) {
-              if (valid.length === 0) {
-                localStorage.removeItem(LOCAL_STORAGE_PROMOS_KEY);
-                localStorage.removeItem('miroooo_promo_code');
-              } else {
-                localStorage.setItem(LOCAL_STORAGE_PROMOS_KEY, JSON.stringify(valid));
-                localStorage.setItem('miroooo_promo_code', valid.join(','));
-              }
-            }
-          }
-        } catch {
-          localStorage.removeItem(LOCAL_STORAGE_PROMOS_KEY);
-          setAppliedPromoCodes([]);
+      const scoped = readPromoCodes(LOCAL_STORAGE_PROMOS_KEY);
+      const saved = scoped ?? (localStorage.getItem(LEGACY_PROMO_KEY) || '').split(',');
+      const codes = saved.map(code => code.trim().toUpperCase()).filter(knownPromoCode).slice(0, 1);
+      receivePromos(codes);
+      const storedAuto = readSessionList(SESSION_AUTO_PROMOS_KEY).map(normalizeCode).filter((code) => codes.includes(code));
+      currentAutoPromos.current = storedAuto;
+      setAutoAppliedPromoCodes(storedAuto);
+      try {
+        const storedPending = sessionStorage.getItem(SESSION_PENDING_PROMO_KEY);
+        if (storedPending && knownPromoCode(normalizeCode(storedPending))) {
+          const normalized = normalizeCode(storedPending);
+          currentPendingAutoPromo.current = normalized;
+          setPendingAutoPromo(normalized);
         }
-      } else {
-        const singlePromo = localStorage.getItem('miroooo_promo_code');
-        if (singlePromo) {
-          const formatted = singlePromo.toUpperCase().trim();
-          if (VALID_PROMO_CODES.includes(formatted)) {
-            setAppliedPromoCodes([formatted]);
-          } else {
-            localStorage.removeItem('miroooo_promo_code');
-            setAppliedPromoCodes([]);
-          }
-        } else {
-          setAppliedPromoCodes([]);
-        }
-      }
+      } catch {}
+    } catch (e) {
+      console.warn('Failed to restore promo codes:', e);
+    }
+  }, [receivePromos]);
 
-      // 2. Gift message
+  const validatePromoForItems = useCallback((formatted: string, targetItems: CartItem[]) => {
+    if (!formatted) return { ok: false, message: 'Please enter a promo code.' };
+    if (!knownPromoCode(formatted)) return { ok: false, message: 'Invalid promo code.' };
+    if (brushPromoPercent(formatted) > 0 &&
+      !targetItems.some(item => item.productHandle === 'miroooo-x' || item.productHandle === 'miroooo-x2')) {
+      return { ok: false, message: 'Add a Miroooo toothbrush to use this code (no discount on heads).' };
+    }
+    return { ok: true, message: 'Promo code applied successfully!' };
+  }, []);
+
+  const savePromoCodes = useCallback((codes: string[]) => {
+    receivePromos(codes);
+    try {
+      localStorage.setItem(LOCAL_STORAGE_PROMOS_KEY, JSON.stringify(codes));
+      localStorage.setItem(LEGACY_PROMO_KEY, codes.join(','));
+    } catch (e) {
+      console.warn('Failed to save promo codes:', e);
+    }
+  }, [receivePromos]);
+
+  const loadCartFromStorage = useCallback(() => {
+    if (!isHydratedRef.current) loadPromosFromStorage();
+    try {
       const storedGiftMsg = localStorage.getItem(LOCAL_STORAGE_GIFT_MSG_KEY);
       if (storedGiftMsg) setGiftMessage(storedGiftMsg);
 
-      // 3. Cart Items
       const storedCart = localStorage.getItem(LOCAL_STORAGE_CART_KEY);
-      if (!storedCart || localStorage.getItem('miroooo_cart_empty') === 'true') {
-        setItems([]);
+      if (!storedCart || localStorage.getItem(LOCAL_STORAGE_EMPTY_KEY) === 'true') {
+        receiveItems([]);
       } else {
         const parsed = JSON.parse(storedCart);
         if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
-          const normalized = normalizeCartItems(parsed.items);
-          if (normalized.length > 0) {
-            setItems(normalized);
-          } else {
-            setItems([]);
-          }
+          receiveItems(normalizeCartItems(parsed.items));
         } else if (parsed && parsed.quantity > 0) {
-          // Legacy format migration
           const pHandle = parsed.productId || 'miroooo-x2';
           const p = PRODUCTS[pHandle] || PRODUCTS['miroooo-x2'];
           const colors = Array.isArray(parsed.colors) && parsed.colors.length > 0 ? parsed.colors : ['Silver'];
@@ -133,14 +213,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
               url: `/products/${p.handle}${(p.handle === 'miroooo-x' || p.handle === 'miroooo-x2') ? `?color=${v.color}` : ''}`,
             };
           });
-          const normalized = normalizeCartItems(newItems);
-          if (normalized.length > 0) {
-            setItems(normalized);
-          } else {
-            setItems([]);
-          }
+          receiveItems(normalizeCartItems(newItems));
         } else {
-          setItems([]);
+          receiveItems([]);
         }
       }
     } catch (e) {
@@ -149,11 +224,50 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       isHydratedRef.current = true;
       setIsHydrated(true);
     }
-  }, []);
+  }, [loadPromosFromStorage, receiveItems]);
+
+  // Capture ?promo= / ?discount= / ?promoCode= / ?coupon= from URL and auto-apply when eligible
+  useEffect(() => {
+    if (!isHydrated) return;
+    const urlPromo = readUrlPromoCode();
+    const candidate = urlPromo || currentPendingAutoPromo.current || '';
+    if (!candidate) return;
+    const check = validatePromoForItems(candidate, currentItems.current);
+    if (check.ok) {
+      if (!currentPromos.current.includes(candidate)) {
+        invalidateCheckout();
+        savePromoCodes([candidate]);
+        saveAutoPromos([candidate]);
+      }
+      savePendingAutoPromo(null);
+    } else if (urlPromo) {
+      savePendingAutoPromo(urlPromo);
+    }
+  }, [isHydrated, invalidateCheckout, saveAutoPromos, savePendingAutoPromo, savePromoCodes, validatePromoForItems]);
+
+  // Listen for custom promo events (e.g. from email/popup triggers)
+  useEffect(() => {
+    const handleCustomPromo = (event: Event) => {
+      const detail = (event as CustomEvent<{ code?: string; auto?: boolean }>).detail;
+      const code = normalizeCode(detail?.code || '');
+      if (!code || !knownPromoCode(code)) return;
+      const check = validatePromoForItems(code, currentItems.current);
+      if (check.ok) {
+        invalidateCheckout();
+        savePromoCodes([code]);
+        if (detail?.auto !== false) saveAutoPromos([code]);
+        savePendingAutoPromo(null);
+      } else {
+        savePendingAutoPromo(code);
+      }
+    };
+    window.addEventListener('miroooo:apply-promo', handleCustomPromo as EventListener);
+    return () => window.removeEventListener('miroooo:apply-promo', handleCustomPromo as EventListener);
+  }, [invalidateCheckout, saveAutoPromos, savePendingAutoPromo, savePromoCodes, validatePromoForItems]);
 
   // Initial load and bfcache/tab sync listeners
   useEffect(() => {
-    loadCartFromStorage();
+    if (!isHydratedRef.current) loadCartFromStorage();
 
     const handlePageShow = (event: PageTransitionEvent) => {
       invalidateCheckout();
@@ -161,7 +275,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         window.location.reload();
         return;
       }
-      loadCartFromStorage();
     };
 
     const handleVisibilityChange = () => {
@@ -171,11 +284,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     };
 
     const handleStorage = (e: StorageEvent) => {
-      if (
-        e.key === LOCAL_STORAGE_CART_KEY ||
-        e.key === LOCAL_STORAGE_PROMOS_KEY ||
-        e.key === LOCAL_STORAGE_GIFT_MSG_KEY
-      ) {
+      if (e.storageArea !== localStorage) return;
+      if (e.key === LOCAL_STORAGE_PROMOS_KEY || e.key === LEGACY_PROMO_KEY || e.key === null) {
+        invalidateCheckout();
+        loadPromosFromStorage();
+      }
+      if (e.key === LOCAL_STORAGE_CART_KEY || e.key === LOCAL_STORAGE_EMPTY_KEY || e.key === LOCAL_STORAGE_GIFT_MSG_KEY || e.key === null) {
+        invalidateCheckout();
         loadCartFromStorage();
       }
     };
@@ -189,113 +304,116 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('storage', handleStorage);
     };
-  }, [loadCartFromStorage, invalidateCheckout]);
+  }, [loadCartFromStorage, loadPromosFromStorage, invalidateCheckout]);
 
-  // Sync to localStorage
-  useEffect(() => {
-    if (!isHydrated || !isHydratedRef.current) return;
+  const mutateItems = useCallback((update: (items: CartItem[]) => CartItem[]) => {
+    if (!isHydratedRef.current) loadCartFromStorage();
+    const nextItems = normalizeCartItems(update(currentItems.current));
+    receiveItems(nextItems);
+    const pending = currentPendingAutoPromo.current;
+    if (pending && currentPromos.current.length === 0) {
+      const check = validatePromoForItems(pending, nextItems);
+      if (check.ok) {
+        savePromoCodes([pending]);
+        saveAutoPromos([pending]);
+        savePendingAutoPromo(null);
+      }
+    }
     try {
-      if (items.length === 0) {
+      if (nextItems.length === 0) {
         localStorage.removeItem(LOCAL_STORAGE_CART_KEY);
-        localStorage.setItem('miroooo_cart_empty', 'true');
+        localStorage.setItem(LOCAL_STORAGE_EMPTY_KEY, 'true');
       } else {
-        const totalQty = items.reduce((sum, i) => sum + i.quantity, 0);
-        const allColors = items.flatMap((i) => Array(i.quantity).fill(i.color || 'Silver'));
-        const primaryItem = items[0];
+        const totalQty = nextItems.reduce((sum, i) => sum + i.quantity, 0);
+        const allColors = nextItems.flatMap((i) => Array(i.quantity).fill(i.color || 'Silver'));
 
         const payload = {
           version: 2,
-          items,
-          productId: primaryItem?.productHandle || 'miroooo-x2',
+          items: nextItems,
+          productId: nextItems[0].productHandle,
           quantity: totalQty,
           colors: allColors,
         };
         localStorage.setItem(LOCAL_STORAGE_CART_KEY, JSON.stringify(payload));
-        localStorage.removeItem('miroooo_cart_empty');
+        localStorage.removeItem(LOCAL_STORAGE_EMPTY_KEY);
       }
     } catch (e) {
       console.warn('Failed to save cart to localStorage:', e);
     }
-  }, [items, isHydrated]);
-
-  // Sync promos to localStorage
-  useEffect(() => {
-    if (!isHydrated || !isHydratedRef.current) return;
-    try {
-      localStorage.setItem(LOCAL_STORAGE_PROMOS_KEY, JSON.stringify(appliedPromoCodes));
-      localStorage.setItem('miroooo_promo_code', appliedPromoCodes.join(','));
-    } catch (e) {
-      console.warn('Failed to save promo codes:', e);
-    }
-  }, [appliedPromoCodes, isHydrated]);
+  }, [loadCartFromStorage, receiveItems, saveAutoPromos, savePendingAutoPromo, savePromoCodes, validatePromoForItems]);
 
   const totals = useMemo(() => calculateTotals(items, appliedPromoCodes), [items, appliedPromoCodes]);
 
   const addItem = useCallback((itemData: Partial<CartItem> & { productHandle: string }) => {
+    const product = PRODUCTS[itemData.productHandle];
+    if (!product || product.handle === 'miroooo-water-flosser') return;
     invalidateCheckout();
-    const product = PRODUCTS[itemData.productHandle] || PRODUCTS['miroooo-x2'];
-    const color = itemData.color || 'Silver';
+    const color = itemData.color || getDefaultBrushColor();
     const variant = (itemData.variantId && product.variants.find((v) => v.id === itemData.variantId)) ||
       product.variants.find((v) => v.color.toLowerCase() === color.toLowerCase()) || product.variants[0];
+    if (!variant || variant.available === false) return;
     const isBrush = itemData.productHandle === 'miroooo-x2' || itemData.productHandle === 'miroooo-x';
-    const isFlosser = itemData.productHandle === 'miroooo-water-flosser' || itemData.productHandle === 'water-flosser';
 
-    setItems((currentItems) => {
-      // If item with same product & variant exists, increment quantity
+    const option = x2HeadsPurchaseOption({ title: itemData.title || '', purchaseOption: itemData.purchaseOption });
+    if (product.handle.endsWith('-heads') && option === 'subscription') return;
+    let addedItem: CartItem | undefined;
+    mutateItems((currentItems) => {
       const existingIndex = currentItems.findIndex(
-        (i) => i.productHandle === itemData.productHandle && (itemData.variantId ? i.variantId === itemData.variantId : i.color === color)
+        (i) => i.productHandle === product.handle && i.variantId === variant.id &&
+          (!i.productHandle.endsWith('-heads') || i.purchaseOption !== 'subscription')
       );
 
       if (existingIndex > -1) {
         const updated = [...currentItems];
-        if (itemData.productHandle === 'miroooo-x2-heads' && itemData.unitPrice !== undefined) {
-          updated[existingIndex] = {
-            ...updated[existingIndex],
-            quantity: itemData.quantity || 1,
-            unitPrice: itemData.unitPrice,
-            comparePrice: itemData.comparePrice ?? 13.0,
-            title: itemData.title || updated[existingIndex].title,
-            subtitle: itemData.subtitle || updated[existingIndex].subtitle,
-          };
-          return updated;
-        }
         updated[existingIndex] = {
           ...updated[existingIndex],
-          quantity: updated[existingIndex].quantity + (itemData.quantity || 1),
+          quantity: Math.min(99, updated[existingIndex].quantity + (itemData.quantity || 1)),
+          unitPrice: itemData.unitPrice !== undefined ? itemData.unitPrice : updated[existingIndex].unitPrice,
+          comparePrice: itemData.comparePrice !== undefined ? itemData.comparePrice : updated[existingIndex].comparePrice,
+          title: itemData.title || updated[existingIndex].title,
+          subtitle: itemData.subtitle || updated[existingIndex].subtitle,
+          purchaseOption: itemData.purchaseOption || updated[existingIndex].purchaseOption,
         };
+        addedItem = updated[existingIndex];
         return updated;
       }
 
       const newItem: CartItem = {
-        id: `${itemData.productHandle}-${variant.id || color}-${Date.now()}`,
-        productHandle: itemData.productHandle,
+        id: itemData.id || `${product.handle}-${variant.id}-${option}-${Date.now()}`,
+        productHandle: product.handle,
         productId: product.plusBaseProductId,
         variantId: variant.id,
-        title: itemData.title || (isBrush ? `${product.name} (${color})` : isFlosser ? `${product.name} (${variant.name})` : product.name),
+        title: itemData.title || (isBrush ? `${product.name} (${color})` : product.name),
         subtitle: itemData.subtitle || product.subtitle,
-        color,
-        quantity: itemData.quantity || 1,
-        unitPrice: itemData.unitPrice ?? (variant.price ?? product.price),
-        comparePrice: itemData.comparePrice ?? (variant.compareAt ?? product.compareAt),
-        image: variant.image || product.galleryImages[0]?.src || '',
-        url: `/products/${product.handle}${isBrush ? `?color=${color}` : ''}`,
+        purchaseOption: itemData.purchaseOption,
+        color: variant.color,
+        quantity: Math.min(99, itemData.quantity || 1),
+        unitPrice: itemData.unitPrice !== undefined ? itemData.unitPrice : (variant.price ?? product.price),
+        comparePrice: itemData.comparePrice !== undefined ? itemData.comparePrice : (variant.compareAt ?? product.compareAt),
+        image: itemData.image || variant.image || product.galleryImages[0]?.src || '',
+        url: itemData.url || `/products/${product.handle}${isBrush ? `?color=${color}` : ''}`,
       };
 
+      addedItem = newItem;
       return [...currentItems, newItem];
     });
-
-  }, [invalidateCheckout]);
+    if (addedItem && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('miroooo:added-to-cart', {
+        detail: { product, item: addedItem },
+      }));
+    }
+  }, [invalidateCheckout, mutateItems]);
 
   const addBundle = useCallback((productHandle: string, quantity: 1 | 2 | 3, colors: string[]) => {
-    invalidateCheckout();
     const product = PRODUCTS[productHandle] || PRODUCTS['miroooo-x2'];
+    if (!product || product.handle === 'miroooo-water-flosser') return;
+    invalidateCheckout();
     const isBrush = productHandle === 'miroooo-x2' || productHandle === 'miroooo-x';
 
-    setItems((currentItems) => {
-      // Remove previous brushes of same model if replacing bundle
+    let addedItem: CartItem | undefined;
+    mutateItems((currentItems) => {
       const withoutProduct = currentItems.filter((i) => i.productHandle !== productHandle);
 
-      // Create line items for each selected brush color
       const newItems: CartItem[] = [];
       const colorCounts: Record<string, number> = {};
       colors.slice(0, quantity).forEach((c) => {
@@ -304,6 +422,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
       Object.entries(colorCounts).forEach(([col, count]) => {
         const variant = product.variants.find((v) => v.color.toLowerCase() === col.toLowerCase()) || product.variants[0];
+        if (!variant || variant.available === false) return;
         newItems.push({
           id: `${productHandle}-${col}-${Date.now()}`,
           productHandle,
@@ -320,51 +439,62 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         });
       });
 
+      addedItem = newItems[0];
       return [...withoutProduct, ...newItems];
     });
-
-  }, [invalidateCheckout]);
+    if (addedItem && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('miroooo:added-to-cart', {
+        detail: { product, item: addedItem },
+      }));
+    }
+  }, [invalidateCheckout, mutateItems]);
 
   const updateQuantity = useCallback((id: string, quantity: number) => {
     invalidateCheckout();
-    setItems((currentItems) => {
+    mutateItems((currentItems) => {
       if (quantity <= 0) {
         return currentItems.filter((i) => i.id !== id);
       }
-      return currentItems.map((i) => (i.id === id ? { ...i, quantity } : i));
+      return currentItems.map((i) => (i.id === id ? {
+        ...i, quantity: Math.max(minimumCartQuantity(i), Math.min(99, quantity)),
+      } : i));
     });
-  }, [invalidateCheckout]);
+  }, [invalidateCheckout, mutateItems]);
 
   const removeItem = useCallback((id: string) => {
     invalidateCheckout();
-    setItems((currentItems) => currentItems.filter((i) => i.id !== id));
-  }, [invalidateCheckout]);
+    mutateItems((currentItems) => currentItems.filter((i) => i.id !== id));
+  }, [invalidateCheckout, mutateItems]);
 
   const clearCart = useCallback(() => {
     invalidateCheckout();
-    setItems([]);
-  }, [invalidateCheckout]);
+    mutateItems(() => []);
+  }, [invalidateCheckout, mutateItems]);
 
-  const applyPromoCode = useCallback((code: string) => {
-    const formatted = code.trim().toUpperCase().replace(/\s+/g, '');
+  const applyPromoCode = useCallback((code: string, options?: { auto?: boolean }) => {
+    const formatted = normalizeCode(code);
     if (!formatted) return { success: false, message: 'Please enter a promo code.' };
 
-    if (VALID_PROMO_CODES.includes(formatted)) {
-      invalidateCheckout();
-      setAppliedPromoCodes((current) => {
-        const filtered = current.filter((c) => !VALID_PROMO_CODES.includes(c));
-        return [...filtered, formatted];
-      });
-      return { success: true, message: 'Promo code applied successfully!' };
-    }
+    if (!isHydratedRef.current) loadCartFromStorage();
 
-    return { success: false, message: 'Invalid promo code.' };
-  }, [invalidateCheckout]);
+    const validation = validatePromoForItems(formatted, currentItems.current);
+    if (!validation.ok) return { success: false, message: validation.message };
+
+    invalidateCheckout();
+    savePromoCodes([formatted]);
+    if (options?.auto) saveAutoPromos([formatted]);
+    else saveAutoPromos([]);
+    savePendingAutoPromo(null);
+    return { success: true, message: validation.message };
+  }, [invalidateCheckout, loadCartFromStorage, saveAutoPromos, savePendingAutoPromo, savePromoCodes, validatePromoForItems]);
 
   const removePromoCode = useCallback((code: string) => {
     invalidateCheckout();
-    setAppliedPromoCodes((current) => current.filter((c) => c !== code));
-  }, [invalidateCheckout]);
+    const normalized = normalizeCode(code);
+    savePromoCodes(currentPromos.current.filter(current => current !== normalized && current !== code));
+    saveAutoPromos(currentAutoPromos.current.filter(current => current !== normalized && current !== code));
+    if (currentPendingAutoPromo.current === normalized) savePendingAutoPromo(null);
+  }, [invalidateCheckout, saveAutoPromos, savePendingAutoPromo, savePromoCodes]);
 
   const saveGiftMessage = useCallback((msg: string) => {
     const trimmed = msg.trim();
@@ -381,7 +511,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const toggleCart = useCallback(() => setIsOpen((prev) => !prev), []);
 
   const proceedToCheckout = useCallback(async () => {
-    if (items.length === 0 || checkoutRequest.current) return;
+    const activeItems = currentItems.current;
+    if (activeItems.length === 0 || checkoutRequest.current) return;
+    const promos = currentPromos.current;
+    const activeTotals = calculateTotals(activeItems, promos);
     const controller = new AbortController();
     checkoutRequest.current = controller;
 
@@ -389,7 +522,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setCheckoutError(null);
 
     try {
-      // Capture UTM & Ad Attribution
       const allowed = [
         'utm_source',
         'utm_medium',
@@ -414,10 +546,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           const val = currentParams.get(key) || attribution[key];
           if (val) attribution[key] = val;
         });
+
+        window.dispatchEvent(
+          new CustomEvent('miroooo:started-checkout', {
+            detail: { lines: activeItems, totals: activeTotals },
+          }),
+        );
       }
 
-      // Build items payload
-      const checkoutItems = items.map((item) => ({
+      const checkoutItems = activeItems.map((item) => ({
         id: item.id,
         productHandle: item.productHandle,
         title: item.title,
@@ -425,10 +562,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         variantId: item.variantId,
         color: item.color,
         quantity: item.quantity,
+        purchaseOption: item.purchaseOption,
       }));
 
-      // Add free gifts if pure bundle is active (X1 only; X2 includes free gifts in the retail box)
-      if (totals.extraX1BrushHeadSets > 0) {
+      if (activeTotals.extraX1BrushHeadSets > 0) {
         checkoutItems.push({
           id: 'miroooo-x1-heads:free',
           productHandle: 'miroooo-x1-heads',
@@ -436,37 +573,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           productId: '1000000675471182',
           variantId: '1000020710139724',
           color: 'Heads',
-          quantity: totals.extraX1BrushHeadSets,
+          quantity: activeTotals.extraX1BrushHeadSets,
+          purchaseOption: undefined,
         });
       }
 
-      if (totals.hasFreeGiftCard) {
-        checkoutItems.push({
-          id: 'miroooo-gift-card:free',
-          productHandle: 'miroooo-gift-card',
-          title: 'Miroooo Gift Card',
-          productId: 'a2f687d2-56cd-4709-95a5-e6d280070c18',
-          variantId: 'a2f687d5-32cc-427c-81f1-5d153911e592',
-          color: 'Default',
-          quantity: 1,
-        });
-      }
-
-      let currentDiscountCodes = [...appliedPromoCodes];
-      if (typeof document !== 'undefined') {
-        const promoInputEl = document.querySelector('input.cart-promo-input') as HTMLInputElement | null;
-        if (promoInputEl?.value) {
-          const val = promoInputEl.value.trim().toUpperCase().replace(/\s+/g, '');
-          if (VALID_PROMO_CODES.includes(val) && !currentDiscountCodes.includes(val)) {
-            currentDiscountCodes.push(val);
-            setAppliedPromoCodes(currentDiscountCodes);
-          }
-        }
-      }
-
-      const validDiscountCodes = currentDiscountCodes
-        .map((c) => c.toUpperCase().trim().replace(/\s+/g, ''))
-        .filter((c) => VALID_PROMO_CODES.includes(c));
+      const brushEligible = activeTotals.x1Count + activeTotals.x2Count > 0;
+      const promoEligible = (code: string) =>
+        knownPromoCode(code) && (!brushPromoPercent(code) || brushEligible);
+      const discountCode = promos.find(promoEligible) || '';
 
       const prepRes = await fetch('/api/checkout/prepare', {
         signal: controller.signal,
@@ -474,9 +589,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           items: checkoutItems,
-          discountCode: validDiscountCodes.join(','),
-          discountCodes: validDiscountCodes,
+          discountCode,
+          discountCodes: discountCode ? [discountCode] : [],
           attribution,
+          giftMessage,
         }),
       });
 
@@ -497,13 +613,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         setIsCheckoutLoading(false);
       }
     }
-  }, [items, totals, appliedPromoCodes]);
+  }, [giftMessage]);
 
   return (
     <CartContext.Provider
       value={{
         items,
         appliedPromoCodes,
+        autoAppliedPromoCodes,
+        pendingAutoPromo,
         giftMessage,
         isOpen,
         isCheckoutLoading,

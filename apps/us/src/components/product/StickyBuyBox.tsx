@@ -39,7 +39,7 @@ export function StickyBuyBox({ product }: StickyBuyBoxProps) {
         <div className="flex items-center gap-3 min-w-0">
           <div className="hidden sm:block">
             <h4 className="text-[14px] font-bold text-white truncate">{product.name}</h4>
-            <span className="text-[12px] text-white/60">Free Tracked US Delivery</span>
+            <span className="text-[12px] text-white/60">Tracked US Shipping</span>
           </div>
           <div className="flex items-baseline gap-2">
             <strong className="text-[16px] font-extrabold text-white">{product.formattedPrice}</strong>

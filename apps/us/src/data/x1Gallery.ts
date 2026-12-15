@@ -166,7 +166,7 @@ export const x1GalleryMirooooX1 = {
       "Miroooo X1 Sonic Electric Toothbrush DuPont Precision Bristles Gentle Gum Care",
       "Miroooo X1 Sonic Electric Toothbrush Silver 2 Free Brush Heads Included Today Only",
       "Miroooo X1 Sonic Electric Toothbrush Silver 3 Cleaning Modes Precision Display",
-      "Miroooo X1 Sonic Electric Toothbrush Silver Aerospace Grade Aluminium Body",
+      "Miroooo X1 Sonic Electric Toothbrush Silver Aerospace Grade Aluminum Body",
       "Miroooo X1 Sonic Electric Toothbrush Portable Travel Case in Handbag",
       "Miroooo X1 Sonic Electric Toothbrush Silver Premium Unboxing Experience US",
       "Miroooo X1 Sonic Electric Toothbrush Silver Minimalist Bathroom Counter Setup",

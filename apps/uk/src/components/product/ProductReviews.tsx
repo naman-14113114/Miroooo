@@ -43,10 +43,10 @@ export function ProductReviews({ isX2 = true, isFlosser = false, compactSummary 
     };
     const script = document.createElement('script');
     script.src = isFlosser
-      ? '/assets_ref/miroooo-flosser-reviews.js?v=a94453486887'
+      ? '/assets_ref/miroooo-flosser-reviews.js?v=270a3ce6b174'
       : isX2
-        ? '/assets_ref/miroooo-x2-reviews.js?v=4a6eb540f09d'
-        : '/assets_ref/miroooo-reviews.js?v=09927735d021';
+        ? '/assets_ref/miroooo-x2-reviews.js?v=12a73c50d361'
+        : '/assets_ref/miroooo-reviews.js?v=fc6d59f1cb2f';
     script.onload = () => {
       if (!active) return;
       if (isFlosser) {

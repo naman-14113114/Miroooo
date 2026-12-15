@@ -1,5 +1,7 @@
 'use client';
 
+import React from 'react';
+
 interface FreeGiftsSectionProps {
   isX2?: boolean;
 }
@@ -9,122 +11,148 @@ export function FreeGiftsSection({ isX2 = false }: FreeGiftsSectionProps) {
     {
       id: 'travel-case',
       title: 'Ventilated Travel Case',
-      normalPrice: 'Normally $35',
+      regularPrice: '$31',
       image: '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-handbag-travel-case.webp',
-      alt: 'Miroooo Luxury Ventilated Travel Case',
-      benefit: 'Hygienic magnetic closure with micro-ventilation ports keeps your brush fresh anywhere.',
+      alt: 'Miroooo Ventilated Luxury Travel Case',
+      benefit: 'Custom-molded slim travel case with breathable ventilation ports for clean on-the-go storage.',
     },
     {
       id: 'battery-cable',
       title: isX2 ? '90-Day Battery & USB-C Cable' : '60-Day Battery & USB-C Cable',
-      normalPrice: 'Normally $25',
+      regularPrice: '$28',
       image: '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-usbc-fast-charging-port.webp',
-      alt: isX2 ? '90-Day Battery and Fast USB-C Port' : '60-Day Battery and Fast USB-C Port',
+      alt: isX2 ? 'Miroooo X2 90-Day Battery & Fast USB-C Charging Port' : 'Miroooo X1 60-Day Battery & Fast USB-C Charging Port',
       benefit: isX2
-        ? 'Industry-leading 90-day battery life with rapid braided USB-C fast charging.'
-        : 'Ultra-efficient 60-day battery life with rapid braided USB-C fast charging.',
+        ? 'Universal fast-charging USB-C cable powering an industry-leading 90-day battery runtime.'
+        : 'Universal fast-charging USB-C cable powering up to 60 days of daily brushing on one charge.',
     },
     {
       id: 'brush-heads',
       title: 'Free Brush Heads',
-      normalPrice: 'Normally $26',
+      regularPrice: '$26',
       image: isX2 ? '/assets_ref/gifts/miroooo-x2-sonic-electric-toothbrush-free-replacement-brush-heads.webp' : '/assets_ref/x/gallery/miroooo-x1-replacement-brush-heads-beside-retail-carton.webp',
-      alt: isX2 ? 'Miroooo X2 Sonic Electric Toothbrush Free DuPont Replacement Brush Heads' : 'Miroooo X1 DuPont Precision Brush Heads',
+      alt: isX2 ? 'Miroooo X2 Sonic Electric Toothbrush Free DuPont Replacement Brush Heads' : '2x Authentic DuPont Precision Replacement Brush Heads',
       benefit: isX2
-        ? 'Genuine DuPont™ 45° Bass angled bristles for clinical gum-line plaque defense.'
-        : 'Genuine DuPont™ high-density precision diamond bristles for gentle deep cleaning.',
+        ? 'Two authentic DuPont™ 45° Bass angled bristle heads with end-rounded enamel defense.'
+        : 'Two authentic DuPont™ precision-cut replacement heads designed for plaque removal and gum care.',
     },
   ];
 
   return (
     <section
-      id="miroooo-free-gifts-section"
-      className="py-12 sm:py-16 bg-[#0c0d0e] border-y border-white/10 relative overflow-hidden"
-      aria-label="Complimentary Free Gifts"
+      id="free-gifts-included"
+      className="shopify-section free-gifts-section relative overflow-hidden"
+      style={{
+        background: '#080909',
+        color: '#ffffff',
+        padding: 'clamp(3rem, 5vw, 5rem) 0',
+        borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+      }}
     >
-      {/* Ambient background glows */}
-      <div
-        className="absolute -top-24 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"
-        aria-hidden="true"
-      />
-      <div
-        className="absolute -bottom-24 right-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"
-        aria-hidden="true"
-      />
+      <style>{`
+        @keyframes freePillPulse {
+          0%, 100% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4);
+          }
+          50% {
+            transform: scale(1.05);
+            box-shadow: 0 0 16px 3px rgba(34, 197, 94, 0.65);
+          }
+        }
+        .miroooo-free-badge {
+          animation: freePillPulse 2.4s ease-in-out infinite;
+        }
+        .free-gift-card {
+          transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .free-gift-card:hover {
+          transform: translateY(-4px);
+          border-color: rgba(34, 197, 94, 0.45);
+          box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.8), 0 0 24px -5px rgba(34, 197, 94, 0.2);
+        }
+      `}</style>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-        {/* Eyebrow badge */}
-        <div className="inline-flex items-center gap-2 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-4 shadow-sm">
-          <span className="text-sm leading-none" aria-hidden="true">💡</span>
-          <span>LIMITED TIME OFFER</span>
+      <div className="page-width max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 relative">
+        {/* Header Section */}
+        <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs sm:text-sm font-bold uppercase tracking-wider mb-4">
+            <span>💡 LIMITED TIME OFFER</span>
+          </div>
+
+          <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-tight mb-4 text-white">
+            Active Offer Found:{' '}
+            <span
+              style={{
+                color: '#22c55e',
+                textShadow: '0 0 25px rgba(34, 197, 94, 0.35)',
+              }}
+            >
+              $85 in FREE GIFTS
+            </span>
+          </h2>
+
+          <p className="text-base sm:text-lg text-white/75 leading-relaxed">
+            Every Miroooo toothbrush today includes these 3 premium essentials bundled completely free with your order.
+          </p>
         </div>
 
-        {/* Heading */}
-        <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight mb-3">
-          Active Offer Found: $86 in{' '}
-          <span className="text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 rounded-lg inline-block transform -rotate-1 shadow-sm">
-            FREE GIFTS
-          </span>
-        </h2>
-
-        {/* Subtitle */}
-        <p className="text-white/70 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed mb-8 sm:mb-12">
-          Every Miroooo toothbrush today includes these 3 premium essentials bundled completely free with your order.
-        </p>
-
-        {/* 3-card responsive grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 text-left">
-          {gifts.map((gift, idx) => (
+        {/* 3-Card Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+          {gifts.map((gift) => (
             <div
-              key={idx}
-              className="group relative bg-[#131517] border border-white/10 hover:border-emerald-500/40 rounded-2xl p-5 sm:p-6 transition-all duration-300 shadow-xl hover:shadow-emerald-500/5 flex flex-col justify-between"
+              key={gift.id}
+              className="free-gift-card relative flex flex-col justify-between rounded-2xl sm:rounded-[24px] bg-[#121315] border border-white/10 p-5 sm:p-6"
             >
-              {/* Floating animated 'FREE' badge */}
-              <div className="absolute -top-3.5 right-5 bg-emerald-500 text-[#080909] font-black text-xs sm:text-sm px-3.5 py-1 rounded-full shadow-lg z-20 tracking-wider flex items-center gap-1 uppercase">
-                <span className="w-1.5 h-1.5 rounded-full bg-black/60 animate-ping" aria-hidden="true" />
-                FREE
-              </div>
-
-              {/* Rounded image container */}
-              <div className="relative mb-4 sm:mb-5 rounded-xl overflow-hidden bg-[#080909] border border-white/5 aspect-square flex items-center justify-center p-3">
-                {/* Line-through regular price tag */}
-                <span className="absolute bottom-3 left-1/2 -translate-x-1/2 text-white/90 font-bold line-through z-10 bg-black/80 backdrop-blur-md px-3.5 py-1 rounded-full text-xs shadow-md border border-white/10 whitespace-nowrap tracking-tight">
-                  {gift.normalPrice}
+              {/* Floating Animated FREE pill badge */}
+              <div className="absolute top-4 right-4 z-10">
+                <span className="miroooo-free-badge inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#22c55e] text-black text-xs font-black uppercase tracking-wider shadow-md">
+                  <span className="w-1.5 h-1.5 rounded-full bg-black animate-ping"></span>
+                  FREE
                 </span>
-                <img
-                  src={gift.image}
-                  alt={gift.alt}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
-                />
               </div>
 
-              {/* Card content */}
-              <div className="flex flex-col gap-2 mt-auto">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-bold text-white text-base sm:text-lg leading-snug">
-                    {gift.title}
-                  </h3>
-                  <span className="text-xs font-black text-emerald-400 bg-emerald-400/10 border border-emerald-400/25 px-2 py-0.5 rounded uppercase shrink-0">
-                    FREE
-                  </span>
+              {/* Card Content Top */}
+              <div>
+                {/* Rounded Image Container */}
+                <div className="relative aspect-square w-full overflow-hidden rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/5 p-4 flex items-center justify-center mb-5">
+                  <img
+                    src={gift.image}
+                    alt={gift.alt}
+                    width={400}
+                    height={400}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-contain transition-transform duration-500 hover:scale-105"
+                  />
+                  {/* Price Tag Overlay at Bottom of Image */}
+                  <div className="absolute bottom-3 left-3 bg-black/75 backdrop-blur-sm border border-white/10 px-2.5 py-1 rounded-lg flex items-center gap-1.5 text-xs">
+                    <span className="line-through text-white/50">Normally {gift.regularPrice}</span>
+                    <span className="text-[#22c55e] font-bold">$0.00</span>
+                  </div>
                 </div>
-                <p className="text-white/65 text-xs sm:text-sm leading-relaxed flex items-start gap-2">
-                  <svg
-                    className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                  <span>{gift.benefit}</span>
+
+                {/* Title */}
+                <h3 className="text-lg sm:text-xl font-bold text-white mb-2 leading-snug">
+                  {gift.title}
+                </h3>
+
+                {/* Benefit Bullet */}
+                <p className="text-sm text-white/70 leading-relaxed mb-4">
+                  {gift.benefit}
                 </p>
+              </div>
+
+              {/* Card Footer: Status check */}
+              <div className="pt-3 border-t border-white/5 flex items-center justify-between text-xs text-white/60">
+                <span className="inline-flex items-center gap-1.5 text-emerald-400 font-semibold">
+                  <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                  Auto-applied at checkout
+                </span>
+                <span className="font-mono text-white/40">100% FREE</span>
               </div>
             </div>
           ))}

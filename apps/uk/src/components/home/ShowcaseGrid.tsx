@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ShowcaseProductFinish } from '@/data/home';
+import { PRODUCTS } from '@/data/products';
 
 interface ShowcaseGridProps {
   id: string;
@@ -35,6 +36,16 @@ export function ShowcaseGrid({ id, kicker, title, finishes }: ShowcaseGridProps)
 function FinishCard({ finish }: { finish: ShowcaseProductFinish }) {
   const [slideIndex, setSlideIndex] = useState(0);
 
+  const product = PRODUCTS[finish.handle];
+  const variant = product?.variants.find((v) => v.color === finish.color);
+  const soldOut = (variant as { available?: boolean } | undefined)?.available === false;
+  const price = product?.price ?? finish.price;
+  const compareAt = product?.compareAt ?? finish.compareAt;
+  const formattedPrice = product?.formattedPrice ?? finish.formattedPrice;
+  const formattedCompareAt = product?.formattedCompareAt ?? finish.formattedCompareAt;
+  const hasCompare = Boolean(formattedCompareAt && compareAt > price);
+  const savePercent = compareAt > 0 ? Math.round((1 - price / compareAt) * 100) : 0;
+
   const images = finish.images || [];
   const totalSlides = images.length;
 
@@ -59,8 +70,8 @@ function FinishCard({ finish }: { finish: ShowcaseProductFinish }) {
           data-product-link
           aria-label={`View ${finish.name}`}
         >
-          {finish.formattedCompareAt && (
-            <span className="badge badge--onsale">Save 50%</span>
+          {(hasCompare || soldOut) && (
+            <span className="badge badge--onsale">{soldOut ? 'Sold Out' : `Save ${savePercent}%`}</span>
           )}
           <div className="product-card__rating">
             <svg className="icon icon-star icon-xs" viewBox="0 0 16 16" fill="#f59e0b" width="11" height="11">
@@ -147,9 +158,9 @@ function FinishCard({ finish }: { finish: ShowcaseProductFinish }) {
           </Link>
         </h3>
         <div className="gb-product-card__price-wrap">
-          <strong className="gb-product-card__price">{finish.formattedPrice}</strong>
-          {finish.formattedCompareAt && (
-            <span className="gb-product-card__compare">{finish.formattedCompareAt}</span>
+          <strong className="gb-product-card__price">{formattedPrice}</strong>
+          {hasCompare && (
+            <span className="gb-product-card__compare">{formattedCompareAt}</span>
           )}
         </div>
       </div>

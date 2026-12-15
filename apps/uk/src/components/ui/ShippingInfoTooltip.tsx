@@ -151,7 +151,7 @@ export function ShippingInfoTooltip({
               color: isDark ? "rgba(255, 255, 255, 0.8)" : "#555555",
             }}
           >
-            The date shown is an early estimate. Orders are processed within 1–3 business days. Standard tracked delivery takes 3–10 business days after dispatch. Tracked delivery costs £2.99 on orders below £49 and is free on orders of £49 or more after discounts. See our shipping policy for details.
+            Tracked shipping is $2.99 below $59 after discounts and free from $59. Orders are processed within 1–3 business days. Standard tracked delivery takes 3–10 business days after dispatch. Tracking is provided after dispatch.
           </p>
         </div>
       )}

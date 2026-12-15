@@ -13,7 +13,7 @@ interface CollectionProduct {
   eyebrow: string;
   description: string;
   price: string;
-  compareAt: string;
+  compareAt?: string;
   badge?: string;
   isSoldOut?: boolean;
   image: string;
@@ -29,11 +29,11 @@ const US_COLLECTION_PRODUCTS: CollectionProduct[] = [
     category: 'toothbrushes',
     eyebrow: 'Flagship Pro',
     description: 'Dynamic 45° Bass-sweep oscillation, smart 360° red halo pressure ring guidance & 90-day battery life.',
-    price: '$69',
-    compareAt: '$139',
+    price: '$85',
+    compareAt: '$169',
     badge: '50% OFF',
     isSoldOut: false,
-    image: '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-silver-global-dental-innovation-award.webp',
+    image: '/assets_ref/x2/gallery/b6.webp',
     link: '/products/miroooo-x2',
     buttonText: 'Choose Miroooo X2',
   },
@@ -44,8 +44,8 @@ const US_COLLECTION_PRODUCTS: CollectionProduct[] = [
     category: 'toothbrushes',
     eyebrow: 'The Essential',
     description: 'Ultra-precise 32,000 VPM acoustic sonic motor, 51g featherweight unibody & 60-day battery life.',
-    price: '$69',
-    compareAt: '$139',
+    price: '$85',
+    compareAt: '$169',
     badge: '50% OFF',
     isSoldOut: false,
     image: '/assets_ref/x/gallery/miroooo-x1-sonic-electric-toothbrush-silver-retail-packaging.webp',
@@ -59,9 +59,9 @@ const US_COLLECTION_PRODUCTS: CollectionProduct[] = [
     category: 'heads',
     eyebrow: 'Replacement',
     description: 'DuPont™ precision rounded bristles engineered for 45° Bass sweep oscillating drive coupling.',
-    price: '$10',
-    compareAt: '$12',
-    badge: '17% OFF',
+    price: '$13',
+    compareAt: '$16',
+    badge: '19% OFF',
     isSoldOut: false,
     image: '/assets_ref/x2/heads/B1.webp',
     link: '/products/miroooo-x2-heads',
@@ -74,9 +74,9 @@ const US_COLLECTION_PRODUCTS: CollectionProduct[] = [
     category: 'heads',
     eyebrow: 'Replacement',
     description: 'Micro-diamond polished DuPont filaments protecting delicate enamel & gumline.',
-    price: '$10',
-    compareAt: '$12',
-    badge: '17% OFF',
+    price: '$13',
+    compareAt: '$16',
+    badge: '19% OFF',
     isSoldOut: false,
     image: '/assets_ref/x/gallery/miroooo-x1-replacement-brush-heads-beside-retail-carton.webp',
     link: '/products/miroooo-x1-heads',
@@ -104,8 +104,8 @@ const US_COLLECTION_PRODUCTS: CollectionProduct[] = [
     category: 'accessories',
     eyebrow: 'Protection',
     description: 'Slim magnetic hardshell with precision micro-ventilation. Keeps your brush hygienic anywhere.',
-    price: '$20',
-    compareAt: '$40',
+    price: '$31',
+    compareAt: '',
     badge: 'SOLD OUT',
     isSoldOut: true,
     image: '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-luxury-travel-case-lifestyle.webp',
@@ -119,8 +119,8 @@ const US_COLLECTION_PRODUCTS: CollectionProduct[] = [
     category: 'accessories',
     eyebrow: 'Storage',
     description: 'Hygienic floating magnetic mirror and tile mount with 3M Command™ damage-free adhesive.',
-    price: '$9',
-    compareAt: '$18',
+    price: '$15',
+    compareAt: '',
     badge: 'SOLD OUT',
     isSoldOut: true,
     image: '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-wall-mounted.webp',
@@ -134,8 +134,8 @@ const US_COLLECTION_PRODUCTS: CollectionProduct[] = [
     category: 'accessories',
     eyebrow: 'Charging',
     description: 'Rapid magnetic induction charging dock with durable high-speed braided USB power cable.',
-    price: '$20',
-    compareAt: '$40',
+    price: '$28',
+    compareAt: '',
     badge: 'SOLD OUT',
     isSoldOut: true,
     image: '/assets_ref/x/gallery/miroooo-x1-charging-dock.webp',
@@ -438,7 +438,6 @@ export function ShopPage() {
           pointer-events: none;
         }
 
-
         /* Quiz Banner */
         .shop-quiz-section {
           padding: 8px 0 clamp(48px, 6vw, 64px);
@@ -475,7 +474,7 @@ export function ShopPage() {
         <div className="site-shell" style={{ textAlign: 'center' }}>
           <h1 className="shop-hero-title">The Complete Collection</h1>
           <p className="shop-hero-lead">
-            Precision oral care engineered for considered daily routines — from high-frequency sonic toothbrushes and hydrodynamic water flossers to refined replacement heads and travel essentials.
+            Precision oral care engineered for considered daily routines — from high-frequency sonic toothbrushes to refined replacement heads and travel essentials.
           </p>
 
           {/* Interactive Filter / Category Tabs */}
@@ -560,12 +559,14 @@ export function ShopPage() {
                   <div className="shop-product-bottom">
                     <div className="shop-price-row">
                       <span className="shop-price-current">{product.price}</span>
-                      {product.compareAt && (
-                        <span className="shop-price-compare">{product.compareAt}</span>
-                      )}
-                      {!product.isSoldOut && product.compareAt && (
-                        <span className="shop-price-save">(50% OFF)</span>
-                      )}
+                      {product.compareAt ? (
+                        <>
+                          <span className="shop-price-compare">{product.compareAt}</span>
+                          {!product.isSoldOut && product.badge && (
+                            <span className="shop-price-save">({product.badge})</span>
+                          )}
+                        </>
+                      ) : null}
                     </div>
 
                     {product.isSoldOut ? (

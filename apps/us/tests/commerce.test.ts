@@ -2,32 +2,34 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PRODUCTS } from '../src/data/products';
 import { calculateTotals, normalizeCartItems } from '../src/lib/cart';
-import { POST } from '../src/app/api/checkout/prepare/route';
+import { POST, KNOWN_VARIANTS } from '../src/app/api/checkout/prepare/route';
 import { assertCheckoutOrderQuote } from '../src/lib/checkout';
 import { XPAGE_BUNDLES, XPAGE_STORE_URL, XPAGE_VARIANTS } from '@miroooo/shared';
 
-const x1Grey = { productHandle: 'miroooo-x', variantId: PRODUCTS['miroooo-x'].variants[0].id, color: 'Grey', quantity: 1 };
+const x1Grey = { productHandle: 'miroooo-x', variantId: PRODUCTS['miroooo-x'].variants.find((v) => v.color === 'Grey')!.id, color: 'Grey', quantity: 1 };
 const x2Grey = { productHandle: 'miroooo-x2', variantId: PRODUCTS['miroooo-x2'].variants.find((v) => v.color === 'Grey')!.id, color: 'Grey', quantity: 1 };
 const totals = (lines: object[], promos: string[] = []) => calculateTotals(normalizeCartItems(lines, true), promos);
 
-function mockPublishedOffer(quantity: 1 | 2 | 3, price = 91.15, product: 'x1' | 'x2' | 'x1_heads' | 'x2_heads' = 'x2', optionKey?: string) {
+function mockPublishedOffer(quantity: 1 | 2 | 3, price = 85, product: 'x1' | 'x2' | 'x1_heads' | 'x2_heads' = 'x2', optionKey?: string) {
   const bundle = XPAGE_BUNDLES[product];
   const isHeads = product === 'x1_heads' || product === 'x2_heads';
-  const option = isHeads
+  type BundleOptionMock = { optionId: string; conditionId: string; offeredId?: string; offeredQty?: number };
+  const bundleMap = bundle as unknown as Record<string, BundleOptionMock>;
+  const option: BundleOptionMock = isHeads
     ? (quantity === 1 ? bundle.buy1 : quantity === 2 ? bundle.buy2 : bundle.buy3)
-    : optionKey ? (bundle as any)[optionKey] : (quantity === 1 ? ((bundle as any).buy1_freehead || bundle.buy1) : (quantity === 2 ? bundle.buy2 : bundle.buy3));
+    : optionKey ? bundleMap[optionKey] : (quantity === 1 ? (bundleMap.buy1_freehead || bundle.buy1) : (quantity === 2 ? bundle.buy2 : bundle.buy3));
   const isFixedOffered = optionKey === 'buy1_1head' || optionKey === 'buy2_1head' || optionKey === 'buy3_1head' || optionKey === 'buy1_1head_protection' || optionKey === 'buy1_2head' || optionKey === 'promoBuy1_1head' || optionKey === 'promoBuy1_2head';
-  const offeredQty = (option as any).offeredQty !== undefined ? (option as any).offeredQty : (isHeads ? 0 : (product === 'x2' ? 0 : quantity));
-  const offeredList: any[] = [];
+  const offeredQty = option.offeredQty !== undefined ? option.offeredQty : (isHeads ? 0 : (product === 'x2' ? 0 : quantity));
+  const offeredList: Array<Record<string, unknown>> = [];
   if (!isHeads && offeredQty > 0) {
     offeredList.push({
-      id: (option as any).offeredId || (bundle.buy2 as any).offeredId || 'test-offered-id',
+      id: option.offeredId || (bundle.buy2 as BundleOptionMock).offeredId || 'test-offered-id',
       quantity: offeredQty,
       discount_type: isFixedOffered ? 'FIXED' : 'PERCENTAGE',
-      discount_amount: isFixedOffered ? '10.00' : '100.00',
+      discount_amount: isFixedOffered ? '13.00' : '100.00',
       product: {
         status: 'ACTIVE',
-        variants: [{ id: XPAGE_VARIANTS[`${product}_heads`], is_visible: true, price: 10.0 }],
+        variants: [{ id: XPAGE_VARIANTS[`${product}_heads`], is_visible: true, price: 13.0 }],
       },
     });
     if (product === 'x1') {
@@ -54,7 +56,7 @@ function mockPublishedOffer(quantity: 1 | 2 | 3, price = 91.15, product: 'x1' | 
         id: 'a2f6df9e-faf7-438b-a65a-da26ee25ce03',
         slug: 'miroooo-package-protection',
         status: 'ACTIVE',
-        variants: [{ id: XPAGE_VARIANTS.package_protection, is_visible: true, price: 5.0 }],
+        variants: [{ id: XPAGE_VARIANTS.package_protection, is_visible: true, price: 3.0 }],
       },
     });
   }
@@ -66,9 +68,9 @@ function mockPublishedOffer(quantity: 1 | 2 | 3, price = 91.15, product: 'x1' | 
       id: option.optionId,
       discount_target: isHeads ? 'PER_ITEM' : (quantity === 1 ? null : 'PER_ITEM'),
       discount_type: isHeads ? 'FIXED_AMOUNT' : (isPromoOption ? 'FIXED_AMOUNT' : (quantity === 1 ? null : 'PERCENTAGE')),
-      discount_amount: isHeads ? (quantity === 1 ? '0' : quantity === 2 ? '1' : '2') : (isPromoOption ? 9.12 : (quantity === 1 ? 0 : 7.24)),
+      discount_amount: isHeads ? '0' : (isPromoOption ? 8.5 : (quantity === 1 ? 0 : (quantity === 2 ? 5.88 : 11.76))),
       conditions: [{ id: option.conditionId, quantity, product: {
-        status: 'ACTIVE', variants: [{ id: isHeads ? XPAGE_VARIANTS[product] : XPAGE_VARIANTS[`${product}_grey`], is_visible: true, price: isHeads ? 10.0 : price }],
+        status: 'ACTIVE', variants: [{ id: isHeads ? XPAGE_VARIANTS[product] : XPAGE_VARIANTS[`${product}_grey`], is_visible: true, price: isHeads ? 13.0 : price }],
       } }],
       offered: offeredList,
     }],
@@ -97,32 +99,40 @@ function browserQuote(subtotal: number, discount = 0) {
   class DiscountCodeValidator {state = {appliedDiscount: ${discount} * 1};}</script>`;
 }
 
-test('X1 and X2 displayed USD offers, gifts, and post-bundle promo rounding', () => {
+test('X1 and X2 displayed USD offers, gifts, and promo calculations', () => {
   for (const brush of [x1Grey, x2Grey]) {
-    assert.equal(totals([brush]).finalSubtotal, 91.15);
-    assert.equal(totals([{ ...brush, quantity: 2 }]).finalSubtotal, 169.10);
-    assert.equal(totals([{ ...brush, quantity: 3 }]).finalSubtotal, 234.07);
-    assert.equal(totals([{ ...brush, quantity: 2 }], ['MIROOOO']).finalSubtotal, 152.18);
-    assert.equal(totals([{ ...brush, quantity: 3 }], ['MIROOOO10']).finalSubtotal, 210.67);
+    assert.equal(totals([brush]).finalSubtotal, 85);
+    assert.equal(totals([{ ...brush, quantity: 2 }]).finalSubtotal, 160);
+    assert.equal(totals([{ ...brush, quantity: 3 }]).finalSubtotal, 225);
+    assert.equal(totals([brush], ['MIROOOO']).finalSubtotal, 76.5);
+    assert.equal(totals([brush], ['MIROOOO10']).finalSubtotal, 76.5);
+    assert.equal(totals([brush], ['BLACKFRIDAY10']).finalSubtotal, 76.5);
+    assert.equal(totals([{ ...brush, quantity: 2 }], ['MIROOOO']).finalSubtotal, 144);
+    assert.equal(totals([{ ...brush, quantity: 3 }], ['MIROOOO10']).finalSubtotal, 202.5);
   }
-  assert.equal(totals([{ ...x2Grey, quantity: 3 }]).unlockedGiftsCount, 0);
-  assert.equal(totals([{ ...x2Grey, quantity: 2 }]).unlockedGiftsCount, 0);
-  assert.equal(totals([{ ...x1Grey, quantity: 3 }]).unlockedGiftsCount, 2);
-  assert.equal(totals([{ ...x1Grey, quantity: 2 }]).unlockedGiftsCount, 1);
   assert.equal(totals([x2Grey]).unlockedGiftsCount, 0);
-  assert.equal(totals([x2Grey], ['MIROOOO10']).finalSubtotal, 82.03);
-  assert.equal(totals([x1Grey], ['MIROOOO']).finalSubtotal, 82.03);
-  assert.equal(totals([x2Grey, { productHandle: 'miroooo-x2-heads', variantId: PRODUCTS['miroooo-x2-heads'].variants[0].id, quantity: 1 }]).finalSubtotal, 101.15);
+  assert.equal(totals([{ ...x2Grey, quantity: 2 }]).unlockedGiftsCount, 0);
+  assert.equal(totals([{ ...x2Grey, quantity: 3 }]).unlockedGiftsCount, 0);
+  assert.equal(totals([x1Grey]).unlockedGiftsCount, 1);
+  assert.equal(totals([x1Grey]).giftsValue, 13);
+  assert.equal(totals([{ ...x1Grey, quantity: 2 }]).unlockedGiftsCount, 2);
+  assert.equal(totals([{ ...x1Grey, quantity: 2 }]).giftsValue, 26);
+  assert.equal(totals([{ ...x1Grey, quantity: 3 }]).unlockedGiftsCount, 3);
+  assert.equal(totals([{ ...x1Grey, quantity: 3 }]).giftsValue, 39);
+  assert.equal(totals([x2Grey, { productHandle: 'miroooo-x2-heads', variantId: PRODUCTS['miroooo-x2-heads'].variants[0].id, quantity: 1 }]).finalSubtotal, 98);
+  assert.equal(totals([x1Grey, { productHandle: 'miroooo-x1-heads', variantId: PRODUCTS['miroooo-x1-heads'].variants[0].id, quantity: 1 }]).finalSubtotal, 98);
+  assert.equal(totals([x1Grey, x2Grey]).finalSubtotal, 160);
+  assert.equal(totals([{ ...x2Grey, quantity: 2 }, x1Grey]).finalSubtotal, 225);
 });
 
 test('persisted cart prices and identities are rebuilt from canonical US products', () => {
   const [item] = normalizeCartItems([{ ...x1Grey, id: 'old-line', unitPrice: 1, comparePrice: 2, title: 'Stale', image: '/old.jpg', quantity: 2 }]);
-  assert.equal(item.unitPrice, 91.15);
-  assert.equal(item.comparePrice, 129.88);
+  assert.equal(item.unitPrice, 85);
+  assert.equal(item.comparePrice, 169);
   assert.equal(item.title, 'Miroooo X1 (Grey)');
-  assert.equal(item.image, PRODUCTS['miroooo-x'].variants[0].image);
+  assert.equal(item.image, PRODUCTS['miroooo-x'].variants.find((v) => v.color === 'Grey')!.image);
   assert.equal(item.id, 'old-line');
-  assert.equal(totals([item]).finalSubtotal, 169.10);
+  assert.equal(totals([item]).finalSubtotal, 160);
   assert.deepEqual(normalizeCartItems([{ ...x1Grey, productHandle: 'unknown' }]), []);
 });
 
@@ -145,9 +155,12 @@ function mockStandardCheckout(options: { currency?: string; price?: number; unav
       return new Response(null, { status: 302, headers: { location: `https://offer.miroooo.us/${'c'.repeat(256)}/checkout/${'a'.repeat(64)}` } });
     }
     if (url.includes('/checkout')) {
-      const lines = submitted.map((line) => ({ quantity: line.quantity + (options.wrongQuantity ? 1 : 0),
-        price: options.price ?? (line.variant_id === XPAGE_VARIANTS.x1_heads ? 10.0 : line.variant_id === XPAGE_VARIANTS.x2_heads ? 10.0 : 91.15),
-        variant: { id: line.variant_id } }));
+      const isHead = (id: string) => ([XPAGE_VARIANTS.x1_heads, XPAGE_VARIANTS.x2_heads] as string[]).includes(id);
+      const lines = submitted.map((line) => ({
+        quantity: line.quantity + (options.wrongQuantity ? 1 : 0),
+        price: options.price ?? (isHead(line.variant_id) ? 13.0 : 85.0),
+        variant: { id: line.variant_id },
+      }));
       const amount = Number(lines.reduce((sum, line) => sum + line.price * line.quantity, 0).toFixed(2));
       return new Response(`<script>const tokenPath = '/checkout/${'a'.repeat(64)}'; const payload = {variants: ${JSON.stringify(lines)}}; new Intl.NumberFormat("en", {style:"currency", currency:"${options.currency || 'USD'}"});</script><span class="total font-semibold">${options.currency === 'GBP' ? '£' : '$'}${amount.toFixed(2)}</span>${browserQuote(amount)}`);
     }
@@ -158,34 +171,36 @@ function mockStandardCheckout(options: { currency?: string; price?: number; unav
 
 const head = (model: 'x1' | 'x2', quantity = 1) => ({ productHandle: `miroooo-${model}-heads`, variantId: PRODUCTS[`miroooo-${model}-heads`].variants[0].id, quantity });
 
-test('paid heads keep their model-specific USD prices and do not receive brush promos', () => {
-  assert.equal(totals([head('x1')], ['MIROOOO']).finalSubtotal, 10);
-  assert.equal(totals([head('x2')], ['MIROOOO10']).finalSubtotal, 10);
-  assert.equal(totals([{...x1Grey, quantity: 4}, head('x1')]).finalSubtotal, 374.6);
-  assert.equal(totals([{...x1Grey, quantity: 4}, head('x1')]).unlockedGiftsCount, 0);
+test('paid heads keep their $13 flat USD price and do not receive brush promos', () => {
+  assert.equal(totals([head('x1')], ['MIROOOO']).finalSubtotal, 13);
+  assert.equal(totals([head('x2')], ['MIROOOO10']).finalSubtotal, 13);
+  assert.equal(totals([{ ...x1Grey, quantity: 4 }, head('x1')]).finalSubtotal, 353);
+  assert.equal(totals([{ ...x1Grey, quantity: 4 }, head('x1')]).unlockedGiftsCount, 0);
 });
 
 test('split brush colors qualify together, promo aliases never stack, and client gifts are rebuilt', () => {
-  const pink = {...x2Grey, variantId: PRODUCTS['miroooo-x2'].variants.find(v => v.color === 'Pink')!.id};
+  const pink = { ...x2Grey, variantId: PRODUCTS['miroooo-x2'].variants.find((v) => v.color === 'Pink')!.id };
   const pair = [x2Grey, pink];
-  assert.equal(totals(pair).finalSubtotal, 169.10);
+  assert.equal(totals(pair).finalSubtotal, 160);
   assert.equal(totals(pair).giftsValue, 0);
-  assert.equal(totals(pair, ['MIROOOO', 'MIROOOO10']).finalSubtotal, 152.18);
-  assert.equal(normalizeCartItems([...pair, {...head('x2', 99), id: 'miroooo-x2-heads:free', unitPrice: 0}], true).length, 2);
+  assert.equal(totals(pair, ['MIROOOO', 'MIROOOO10']).finalSubtotal, 144);
+  assert.equal(normalizeCartItems([...pair, { ...head('x2', 99), id: 'miroooo-x2-heads:free', unitPrice: 0 }], true).length, 2);
 });
 
 for (const [label, lines, amount] of [
-  ['X1 single', [x1Grey], 91.15],
-  ['both head models', [head('x1'), head('x2')], 20],
-  ['X1 four brushes', [{ ...x1Grey, quantity: 4 }], 364.6],
-  ['X2 five brushes', [{ ...x2Grey, quantity: 5 }], 455.75],
-  ['mixed brushes', [x1Grey, x2Grey], 182.3],
-  ['brush and paid heads', [x1Grey, head('x2')], 101.15],
-  ['two brushes plus paid heads outside bundle', [{ ...x2Grey, quantity: 2 }, head('x1')], 179.1],
-  ['three brushes plus paid heads outside bundle', [{ ...x1Grey, quantity: 3 }, head('x2')], 244.07],
-  ['recording mixed cart', [{ ...x2Grey, quantity: 2 }, x1Grey, head('x1')], 283.45],
+  ['both head models', [head('x1', 2), head('x2', 4)], 78],
+  ['four X1 heads packs', [head('x1', 4)], 52],
+  ['six X2 heads packs', [head('x2', 6)], 78],
+  ['X1 four brushes', [{ ...x1Grey, quantity: 4 }], 340],
+  ['X2 five brushes', [{ ...x2Grey, quantity: 5 }], 425],
+  ['mixed X1+X2 two brushes', [x1Grey, x2Grey], 160],
+  ['mixed X1+X2 three brushes', [{ ...x2Grey, quantity: 2 }, x1Grey], 225],
+  ['brush and paid heads', [x1Grey, head('x2')], 98],
+  ['two brushes plus paid heads outside bundle', [{ ...x2Grey, quantity: 2 }, head('x1')], 173],
+  ['three brushes plus paid heads outside bundle', [{ ...x1Grey, quantity: 3 }, head('x2')], 238],
+  ['recording mixed cart', [{ ...x2Grey, quantity: 2 }, x1Grey, head('x1')], 238],
 ] as const) {
-  test(`ordinary checkout accepts ${label} at original item prices`, async () => {
+  test(`ordinary checkout accepts ${label} via standard_cart in USD`, async () => {
     const mock = mockStandardCheckout();
     try {
       const response = await POST(request([...lines]));
@@ -194,7 +209,7 @@ for (const [label, lines, amount] of [
       assert.equal(body.offerType, 'standard_cart');
       assert.equal(totals([...lines]).finalSubtotal, amount);
       assert.equal(mock.submitted.reduce((sum, line) => sum + line.quantity, 0), lines.reduce((sum, line) => sum + line.quantity, 0));
-      assert.match(body.checkoutUrl, /^https:\/\/(x1|offer)\.miroooo\.us\/[a-z0-9]{256}\/checkout\/[a-f0-9]{64}\?currency=USD$/);
+      assert.match(body.checkoutUrl, /^https:\/\/(x1|offer|x1heads|x2heads)\.miroooo\.us\/[a-z0-9]{256}\/checkout\/[a-f0-9]{64}\?currency=USD$/);
       assert.ok(mock.calls.every((url) => !url.includes('create-bundle-order')));
     } finally { mock.restore(); }
   });
@@ -209,10 +224,10 @@ test('heads checkout accepts X1 heads via native bundle', async () => {
       return Response.json({ status: 'success', checkout_url: `https://x1heads.miroooo.us/${'c'.repeat(256)}/checkout/${'b'.repeat(64)}` });
     }
     if (String(input).includes('/checkout/')) {
-      const rows = [{ quantity: 1, price: 10.0, variant: { id: XPAGE_VARIANTS.x1_heads } }];
-      return new Response(`<span class="total font-semibold">$10.00</span><script>const order = {variants: ${JSON.stringify(rows)}};</script>${browserQuote(10.0, 0)}`);
+      const rows = [{ quantity: 1, price: 13.0, variant: { id: XPAGE_VARIANTS.x1_heads } }];
+      return new Response(`<span class="total font-semibold">$13.00</span><script>const order = {variants: ${JSON.stringify(rows)}};</script>${browserQuote(13.0, 0)}`);
     }
-    return new Response(mockPublishedOffer(1, 10, 'x1_heads'));
+    return new Response(mockPublishedOffer(1, 13, 'x1_heads'));
   };
   try {
     const response = await POST(request([head('x1')]));
@@ -220,7 +235,7 @@ test('heads checkout accepts X1 heads via native bundle', async () => {
     assert.equal(response.status, 200, body.error);
     assert.equal(orders, 1);
     assert.equal(body.offerType, 'native_bundle');
-    assert.ok(body.checkoutUrl);
+    assert.match(body.checkoutUrl, /\?currency=USD$/);
   } finally { globalThis.fetch = oldFetch; }
 });
 
@@ -230,13 +245,13 @@ test('ordinary checkout accepts X2 Option 1 (Buy 1, 0 heads) via native bundle',
   globalThis.fetch = async (input, init) => {
     if (init?.method === 'POST') {
       orders++;
-      return Response.json({status: 'success', checkout_url: `${XPAGE_STORE_URL}/checkout/${'b'.repeat(64)}`});
+      return Response.json({ status: 'success', checkout_url: `${XPAGE_STORE_URL}/checkout/${'b'.repeat(64)}` });
     }
     if (String(input).includes('/checkout/')) {
-      const rows = [{quantity: 1, price: 91.15, variant: {id: XPAGE_VARIANTS.x2_grey}}];
-      return new Response(`<span class="total font-semibold">$91.15</span><script>const order = {variants: ${JSON.stringify(rows)}};</script>${browserQuote(91.15, 0)}`);
+      const rows = [{ quantity: 1, price: 85.0, variant: { id: XPAGE_VARIANTS.x2_grey } }];
+      return new Response(`<span class="total font-semibold">$85.00</span><script>const order = {variants: ${JSON.stringify(rows)}};</script>${browserQuote(85.0, 0)}`);
     }
-    return new Response(mockPublishedOffer(1, 91.15, 'x2', 'buy1_freehead'));
+    return new Response(mockPublishedOffer(1, 85, 'x2', 'buy1_freehead'));
   };
   try {
     const response = await POST(request([x2Grey]));
@@ -254,13 +269,13 @@ test('ordinary checkout accepts X2 Option 2 (Buy 1 + 1 Head) via native bundle',
   globalThis.fetch = async (input, init) => {
     if (init?.method === 'POST') {
       orders++;
-      return Response.json({status: 'success', checkout_url: `${XPAGE_STORE_URL}/checkout/${'b'.repeat(64)}`});
+      return Response.json({ status: 'success', checkout_url: `${XPAGE_STORE_URL}/checkout/${'b'.repeat(64)}` });
     }
     if (String(input).includes('/checkout/')) {
-      const rows = [{quantity: 1, price: 91.15, variant: {id: XPAGE_VARIANTS.x2_grey}}, {quantity: 1, price: 13.20, variant: {id: XPAGE_VARIANTS.x2_heads}}];
-      return new Response(`<span class="total font-semibold">$104.35</span><script>const order = {variants: ${JSON.stringify(rows)}};</script>${browserQuote(104.35, 0)}`);
+      const rows = [{ quantity: 1, price: 85.0, variant: { id: XPAGE_VARIANTS.x2_grey } }, { quantity: 1, price: 13.0, variant: { id: XPAGE_VARIANTS.x2_heads } }];
+      return new Response(`<span class="total font-semibold">$98.00</span><script>const order = {variants: ${JSON.stringify(rows)}};</script>${browserQuote(98.0, 0)}`);
     }
-    return new Response(mockPublishedOffer(1, 91.15, 'x2', 'buy1_1head'));
+    return new Response(mockPublishedOffer(1, 85, 'x2', 'buy1_1head'));
   };
   try {
     const response = await POST(request([x2Grey, head('x2')]));
@@ -278,13 +293,13 @@ test('ordinary checkout accepts X2 Option 3 (Buy 1 + 2 Heads) via native bundle'
   globalThis.fetch = async (input, init) => {
     if (init?.method === 'POST') {
       orders++;
-      return Response.json({status: 'success', checkout_url: `${XPAGE_STORE_URL}/checkout/${'b'.repeat(64)}`});
+      return Response.json({ status: 'success', checkout_url: `${XPAGE_STORE_URL}/checkout/${'b'.repeat(64)}` });
     }
     if (String(input).includes('/checkout/')) {
-      const rows = [{quantity: 1, price: 91.15, variant: {id: XPAGE_VARIANTS.x2_grey}}, {quantity: 2, price: 13.20, variant: {id: XPAGE_VARIANTS.x2_heads}}];
-      return new Response(`<span class="total font-semibold">$117.55</span><script>const order = {variants: ${JSON.stringify(rows)}};</script>${browserQuote(117.55, 0)}`);
+      const rows = [{ quantity: 1, price: 85.0, variant: { id: XPAGE_VARIANTS.x2_grey } }, { quantity: 2, price: 13.0, variant: { id: XPAGE_VARIANTS.x2_heads } }];
+      return new Response(`<span class="total font-semibold">$111.00</span><script>const order = {variants: ${JSON.stringify(rows)}};</script>${browserQuote(111.0, 0)}`);
     }
-    return new Response(mockPublishedOffer(1, 91.15, 'x2', 'buy1_2head'));
+    return new Response(mockPublishedOffer(1, 85, 'x2', 'buy1_2head'));
   };
   try {
     const response = await POST(request([x2Grey, { ...head('x2'), quantity: 2 }]));
@@ -302,13 +317,13 @@ test('ordinary checkout accepts X2 Option 4 (Buy 1 + 2 Heads + MIROOOO10) via na
   globalThis.fetch = async (input, init) => {
     if (init?.method === 'POST') {
       orders++;
-      return Response.json({status: 'success', checkout_url: `${XPAGE_STORE_URL}/checkout/${'b'.repeat(64)}`});
+      return Response.json({ status: 'success', checkout_url: `${XPAGE_STORE_URL}/checkout/${'b'.repeat(64)}` });
     }
     if (String(input).includes('/checkout/')) {
-      const rows = [{quantity: 1, price: 82.03, variant: {id: XPAGE_VARIANTS.x2_grey}}, {quantity: 2, price: 13.20, variant: {id: XPAGE_VARIANTS.x2_heads}}];
-      return new Response(`<span class="total font-semibold">$108.43</span><script>const order = {variants: ${JSON.stringify(rows)}};</script>${browserQuote(108.43, 0)}`);
+      const rows = [{ quantity: 1, price: 76.5, variant: { id: XPAGE_VARIANTS.x2_grey } }, { quantity: 2, price: 13.0, variant: { id: XPAGE_VARIANTS.x2_heads } }];
+      return new Response(`<span class="total font-semibold">$102.50</span><script>const order = {variants: ${JSON.stringify(rows)}};</script>${browserQuote(102.50, 0)}`);
     }
-    return new Response(mockPublishedOffer(1, 91.15, 'x2', 'promoBuy1_2head'));
+    return new Response(mockPublishedOffer(1, 85, 'x2', 'promoBuy1_2head'));
   };
   try {
     const response = await POST(request([x2Grey, { ...head('x2'), quantity: 2 }], 'MIROOOO10'));
@@ -326,13 +341,13 @@ test('ordinary checkout accepts X2 Option 5 (Buy 1 + MIROOOO10) via native bundl
   globalThis.fetch = async (input, init) => {
     if (init?.method === 'POST') {
       orders++;
-      return Response.json({status: 'success', checkout_url: `${XPAGE_STORE_URL}/checkout/${'b'.repeat(64)}`});
+      return Response.json({ status: 'success', checkout_url: `${XPAGE_STORE_URL}/checkout/${'b'.repeat(64)}` });
     }
     if (String(input).includes('/checkout/')) {
-      const rows = [{quantity: 1, price: 82.03, variant: {id: XPAGE_VARIANTS.x2_grey}}];
-      return new Response(`<span class="total font-semibold">$82.03</span><script>const order = {variants: ${JSON.stringify(rows)}};</script>${browserQuote(82.03, 0)}`);
+      const rows = [{ quantity: 1, price: 76.5, variant: { id: XPAGE_VARIANTS.x2_grey } }];
+      return new Response(`<span class="total font-semibold">$76.50</span><script>const order = {variants: ${JSON.stringify(rows)}};</script>${browserQuote(76.50, 0)}`);
     }
-    return new Response(mockPublishedOffer(1, 91.15, 'x2', 'promoBuy1'));
+    return new Response(mockPublishedOffer(1, 85, 'x2', 'promoBuy1'));
   };
   try {
     const response = await POST(request([x2Grey], 'MIROOOO10'));
@@ -350,16 +365,40 @@ test('ordinary checkout accepts X2 Option 6 (Buy 1 + 1 Head + MIROOOO10) via nat
   globalThis.fetch = async (input, init) => {
     if (init?.method === 'POST') {
       orders++;
-      return Response.json({status: 'success', checkout_url: `${XPAGE_STORE_URL}/checkout/${'b'.repeat(64)}`});
+      return Response.json({ status: 'success', checkout_url: `${XPAGE_STORE_URL}/checkout/${'b'.repeat(64)}` });
     }
     if (String(input).includes('/checkout/')) {
-      const rows = [{quantity: 1, price: 82.03, variant: {id: XPAGE_VARIANTS.x2_grey}}, {quantity: 1, price: 13.20, variant: {id: XPAGE_VARIANTS.x2_heads}}];
-      return new Response(`<span class="total font-semibold">$95.23</span><script>const order = {variants: ${JSON.stringify(rows)}};</script>${browserQuote(95.23, 0)}`);
+      const rows = [{ quantity: 1, price: 76.5, variant: { id: XPAGE_VARIANTS.x2_grey } }, { quantity: 1, price: 13.0, variant: { id: XPAGE_VARIANTS.x2_heads } }];
+      return new Response(`<span class="total font-semibold">$89.50</span><script>const order = {variants: ${JSON.stringify(rows)}};</script>${browserQuote(89.50, 0)}`);
     }
-    return new Response(mockPublishedOffer(1, 91.15, 'x2', 'promoBuy1_1head'));
+    return new Response(mockPublishedOffer(1, 85, 'x2', 'promoBuy1_1head'));
   };
   try {
     const response = await POST(request([x2Grey, head('x2')], 'MIROOOO10'));
+    const body = await response.json();
+    assert.equal(response.status, 200, body.error);
+    assert.equal(orders, 1);
+    assert.equal(body.offerType, 'native_bundle');
+    assert.ok(body.checkoutUrl);
+  } finally { globalThis.fetch = oldFetch; }
+});
+
+test('ordinary checkout accepts X1 single with 1 free head (Option 1) via native bundle', async () => {
+  const oldFetch = globalThis.fetch;
+  let orders = 0;
+  globalThis.fetch = async (input, init) => {
+    if (init?.method === 'POST') {
+      orders++;
+      return Response.json({ status: 'success', checkout_url: `https://x1.miroooo.us/${'c'.repeat(256)}/checkout/${'b'.repeat(64)}` });
+    }
+    if (String(input).includes('/checkout/')) {
+      const rows = [{ quantity: 1, price: 85.0, variant: { id: XPAGE_VARIANTS.x1_grey } }, { quantity: 1, price: 13.0, variant: { id: XPAGE_VARIANTS.x1_heads } }, { quantity: 1, price: 0, variant: { id: XPAGE_VARIANTS.gift_card } }];
+      return new Response(`<span class="total font-semibold">$85.00</span><script>const order = {variants: ${JSON.stringify(rows)}};</script>${browserQuote(98, 13)}`);
+    }
+    return new Response(mockPublishedOffer(1, 85, 'x1', 'buy1_freehead'));
+  };
+  try {
+    const response = await POST(request([x1Grey]));
     const body = await response.json();
     assert.equal(response.status, 200, body.error);
     assert.equal(orders, 1);
@@ -372,7 +411,7 @@ test('legacy XPage variantIds resolves to a standard X1 cart', async () => {
   const mock = mockStandardCheckout();
   try {
     const response = await POST(new Request('http://localhost/api/checkout/prepare', {
-      method: 'POST', body: JSON.stringify({ variantIds: [XPAGE_VARIANTS.x1_grey] }),
+      method: 'POST', body: JSON.stringify({ variantIds: [XPAGE_VARIANTS.x1_grey, XPAGE_VARIANTS.x1_grey, XPAGE_VARIANTS.x1_grey, XPAGE_VARIANTS.x1_grey] }),
     }));
     const body = await response.json();
     assert.equal(response.status, 200, body.error);
@@ -381,16 +420,17 @@ test('legacy XPage variantIds resolves to a standard X1 cart', async () => {
 });
 
 for (const [label, options] of [
-  ['changed product price', { price: 70 }],
+  ['changed product price', { price: 88 }],
   ['GBP handoff despite USD server session', { currency: 'GBP' }],
 ] as const) {
   test(`ordinary checkout accepts ${label} when products are present`, async () => {
     const mock = mockStandardCheckout(options);
     try {
-      const response = await POST(request([x1Grey]));
+      const response = await POST(request([{ ...x1Grey, quantity: 4 }]));
       const body = await response.json();
       assert.equal(response.status, 200);
       assert.ok(body.checkoutUrl);
+      assert.match(body.checkoutUrl, /\?currency=USD$/);
     } finally { mock.restore(); }
   });
 }
@@ -403,7 +443,7 @@ for (const [label, options, code, status] of [
   test(`ordinary checkout blocks ${label}`, async () => {
     const mock = mockStandardCheckout(options);
     try {
-      const response = await POST(request([x1Grey]));
+      const response = await POST(request([{ ...x1Grey, quantity: 4 }]));
       const body = await response.json();
       assert.equal(response.status, status);
       assert.equal(body.code, code);
@@ -419,7 +459,9 @@ test('standard-cart proceeds to checkout when products are present regardless of
     const response = await POST(request([{ ...x1Grey, quantity: 4 }], 'MIROOOO10'));
     const body = await response.json();
     assert.equal(response.status, 200);
+    assert.equal(body.offerType, 'standard_cart');
     assert.ok(body.checkoutUrl);
+    assert.match(body.checkoutUrl, /\?currency=USD$/);
   } finally { mock.restore(); }
 });
 
@@ -434,18 +476,18 @@ test('invalid quantities and variants are rejected without calling XPage', async
   } finally { mock.restore(); }
 });
 
-for (const actualTotal of [169.10, 169.11]) {
+for (const actualTotal of [160, 160.01]) {
   test(`bundle validation accepts $${actualTotal} checkout when products are present regardless of checkout price`, async () => {
     const oldFetch = globalThis.fetch;
     let orders = 0;
     globalThis.fetch = async (input, init) => {
       if (init?.method === 'POST') {
         orders++;
-        return Response.json({status: 'success', checkout_url: `${XPAGE_STORE_URL}/checkout/${'b'.repeat(64)}`});
+        return Response.json({ status: 'success', checkout_url: `${XPAGE_STORE_URL}/checkout/${'b'.repeat(64)}` });
       }
       if (String(input).includes('/checkout/')) {
-        const rows = [{quantity: 2, price: 91.15, variant: {id: XPAGE_VARIANTS.x2_grey}}];
-        return new Response(`<span class="total font-semibold">$${actualTotal.toFixed(2)}</span><script>const order = {variants: ${JSON.stringify(rows)}};</script>${browserQuote(195.50, 26.40)}`);
+        const rows = [{ quantity: 2, price: 85.0, variant: { id: XPAGE_VARIANTS.x2_grey } }];
+        return new Response(`<span class="total font-semibold">$${actualTotal.toFixed(2)}</span><script>const order = {variants: ${JSON.stringify(rows)}};</script>${browserQuote(170.00, 10.00)}`);
       }
       return new Response(mockPublishedOffer(2));
     };
@@ -461,11 +503,11 @@ for (const actualTotal of [169.10, 169.11]) {
 }
 
 test('checkout verifies products are present regardless of live rounding', () => {
-  const lines = [{quantity: 2, price: 91.15, variant: {id: XPAGE_VARIANTS.x1_grey}}, {quantity: 1, price: 13.15, variant: {id: XPAGE_VARIANTS.x1_heads}}];
-  const cart = lines.map((line) => ({variant_id: line.variant.id, quantity: line.quantity}));
-  const html = `<span class="total">$152.18</span><script>const order = {variants: ${JSON.stringify(lines)}};</script>`;
-  assert.doesNotThrow(() => assertCheckoutOrderQuote(html + browserQuote(195.45, 43.27), cart, 152.18));
-  assert.throws(() => assertCheckoutOrderQuote('<p>no variants</p>', cart, 152.18), {code: 'QUOTE_UNAVAILABLE'});
+  const lines = [{ quantity: 2, price: 85.0, variant: { id: XPAGE_VARIANTS.x1_grey } }, { quantity: 1, price: 13.0, variant: { id: XPAGE_VARIANTS.x1_heads } }];
+  const cart = lines.map((line) => ({ variant_id: line.variant.id, quantity: line.quantity }));
+  const html = `<span class="total">$144.00</span><script>const order = {variants: ${JSON.stringify(lines)}};</script>`;
+  assert.doesNotThrow(() => assertCheckoutOrderQuote(html + browserQuote(183.00, 39.00), cart, 144.00));
+  assert.throws(() => assertCheckoutOrderQuote('<p>no variants</p>', cart, 144.00), { code: 'QUOTE_UNAVAILABLE' });
 });
 
 test('US checkout blocks an unavailable provider quote', async () => {
@@ -515,30 +557,32 @@ test('cart normalization safely resolves handle aliases and legacy storage items
   const normalized = normalizeCartItems(rawItems);
   assert.equal(normalized.length, 3);
   assert.equal(normalized[0].productHandle, 'miroooo-x');
-  assert.equal(normalized[0].unitPrice, 91.15);
+  assert.equal(normalized[0].unitPrice, 85);
   assert.equal(normalized[1].productHandle, 'miroooo-x2-heads');
+  assert.equal(normalized[1].unitPrice, 13);
   assert.equal(normalized[1].quantity, 2);
   assert.equal(normalized[2].productHandle, 'miroooo-x1-heads');
+  assert.equal(normalized[2].unitPrice, 13);
   assert.equal(normalized[2].quantity, 1);
 });
 
 test('assertCheckoutOrderQuote handles package protection filtering and single-product validation', () => {
   const lines = [
-    { quantity: 1, price: 91.15, variant: { id: XPAGE_VARIANTS.x2_grey } },
-    { quantity: 1, price: 5.0, variant: { id: XPAGE_VARIANTS.package_protection } },
+    { quantity: 1, price: 85.0, variant: { id: XPAGE_VARIANTS.x2_grey } },
+    { quantity: 1, price: 3.0, variant: { id: XPAGE_VARIANTS.package_protection } },
   ];
   const cartWithProtection = [
     { variant_id: XPAGE_VARIANTS.x2_grey, quantity: 1 },
     { variant_id: XPAGE_VARIANTS.package_protection, quantity: 1 },
   ];
-  const html = `<span class="total">$96.15</span><script>const order = {variants: ${JSON.stringify(lines)}};</script>`;
-  assert.doesNotThrow(() => assertCheckoutOrderQuote(html, cartWithProtection));
+  const html = `<span class="total">$88.00</span><script>const order = {variants: ${JSON.stringify(lines)}};</script>`;
+  assert.doesNotThrow(() => assertCheckoutOrderQuote(html, cartWithProtection, 88));
 
   // Package protection only cart
-  const protOnlyLines = [{ quantity: 1, price: 5.0, variant: { id: XPAGE_VARIANTS.package_protection } }];
+  const protOnlyLines = [{ quantity: 1, price: 3.0, variant: { id: XPAGE_VARIANTS.package_protection } }];
   const protCart = [{ variant_id: XPAGE_VARIANTS.package_protection, quantity: 1 }];
-  const protHtml = `<span class="total">$5.00</span><script>const order = {variants: ${JSON.stringify(protOnlyLines)}};</script>`;
-  assert.doesNotThrow(() => assertCheckoutOrderQuote(protHtml, protCart));
+  const protHtml = `<span class="total">$3.00</span><script>const order = {variants: ${JSON.stringify(protOnlyLines)}};</script>`;
+  assert.doesNotThrow(() => assertCheckoutOrderQuote(protHtml, protCart, 3));
 });
 
 test('ordinary checkout handles package protection only routed to package_protection landing origin', async () => {
@@ -555,8 +599,8 @@ test('ordinary checkout handles package protection only routed to package_protec
       });
     }
     if (url.includes('/checkout/')) {
-      const rows = [{ quantity: 1, price: 5.0, variant: { id: XPAGE_VARIANTS.package_protection } }];
-      return new Response(`<span class="total font-semibold">$5.00</span><script>const payload = {variants: ${JSON.stringify(rows)}};</script>${browserQuote(5.0)}`);
+      const rows = [{ quantity: 1, price: 3.0, variant: { id: XPAGE_VARIANTS.package_protection } }];
+      return new Response(`<span class="total font-semibold">$3.00</span><script>const payload = {variants: ${JSON.stringify(rows)}};</script>${browserQuote(3.0)}`);
     }
     return new Response('<script>"X-CSRF-Token": "test-token"</script>', {
       headers: { 'set-cookie': 'xp_currency=USD; Path=/' },
@@ -577,14 +621,14 @@ test('ordinary checkout handles package protection only routed to package_protec
 test('bundle checkout includes package protection in offered items and maps all offered items', async () => {
   const oldFetch = globalThis.fetch;
   let bundleOrders = 0;
-  let bundleBody: any = null;
+  const bundleBodies: Array<{ bundle_selected_variants?: { offered?: Record<string, string[]> } }> = [];
   const protItem = { productHandle: 'miroooo-package-protection', variantId: PRODUCTS['miroooo-package-protection'].variants[0].id, quantity: 1 };
 
   globalThis.fetch = async (input, init) => {
     const url = String(input);
     if (url.includes('/create-bundle-order')) {
       bundleOrders++;
-      bundleBody = JSON.parse(String(init?.body));
+      bundleBodies.push(JSON.parse(String(init?.body)));
       return new Response(JSON.stringify({
         status: 'success',
         checkout_url: `https://offer.miroooo.us/${'c'.repeat(256)}/checkout/${'b'.repeat(64)}`,
@@ -597,12 +641,12 @@ test('bundle checkout includes package protection in offered items and maps all 
     }
     if (url.includes('/checkout/')) {
       const rows = [
-        { quantity: 1, price: 91.15, variant: { id: XPAGE_VARIANTS.x2_grey } },
-        { quantity: 1, price: 5.0, variant: { id: XPAGE_VARIANTS.package_protection } },
+        { quantity: 1, price: 85.0, variant: { id: XPAGE_VARIANTS.x2_grey } },
+        { quantity: 1, price: 3.0, variant: { id: XPAGE_VARIANTS.package_protection } },
       ];
-      return new Response(`<span class="total font-semibold">$96.15</span><script>const order = {variants: ${JSON.stringify(rows)}};</script>${browserQuote(96.15, 0)}`);
+      return new Response(`<span class="total font-semibold">$88.00</span><script>const order = {variants: ${JSON.stringify(rows)}};</script>${browserQuote(88.00, 0)}`);
     }
-    return new Response(mockPublishedOffer(1, 91.15, 'x2', 'buy1_protection'));
+    return new Response(mockPublishedOffer(1, 85, 'x2', 'buy1_protection'));
   };
   try {
     const response = await POST(request([x2Grey, protItem]));
@@ -610,175 +654,84 @@ test('bundle checkout includes package protection in offered items and maps all 
     assert.equal(response.status, 200, body.error);
     assert.equal(bundleOrders, 1);
     assert.equal(body.offerType, 'native_bundle');
-    assert.ok(bundleBody.bundle_selected_variants.offered['offered-package-protection']);
-    assert.deepEqual(bundleBody.bundle_selected_variants.offered['offered-package-protection'], [XPAGE_VARIANTS.package_protection]);
+    assert.ok(bundleBodies[0]?.bundle_selected_variants?.offered?.['offered-package-protection']);
+    assert.deepEqual(bundleBodies[0]?.bundle_selected_variants?.offered?.['offered-package-protection'], [XPAGE_VARIANTS.package_protection]);
   } finally {
     globalThis.fetch = oldFetch;
   }
 });
 
-test('Miroooo Water Flosser has $69.00 canonical price, $139.00 compareAt, and bundle pricing in US', () => {
-  const flosser = PRODUCTS['miroooo-water-flosser'];
-  assert.equal(flosser.price, 69.00);
-  assert.equal(flosser.compareAt, 139.00);
-  assert.equal(flosser.formattedPrice, '$69.00');
-  assert.equal(flosser.formattedCompareAt, '$139.00');
-  for (const variant of flosser.variants) {
-    assert.equal(variant.price, 69.00);
-    assert.equal(variant.compareAt, 139.00);
-    assert.equal(variant.formattedPrice, '$69.00');
-    assert.equal(variant.formattedCompareAt, '$139.00');
+test('KNOWN_VARIANTS maps all four water flosser variants to miroooo-water-flosser', () => {
+  assert.deepEqual(KNOWN_VARIANTS[XPAGE_VARIANTS.flosser_black_7], { handle: 'miroooo-water-flosser', color: 'Black' });
+  assert.deepEqual(KNOWN_VARIANTS[XPAGE_VARIANTS.flosser_black_4], { handle: 'miroooo-water-flosser', color: 'Black' });
+  assert.deepEqual(KNOWN_VARIANTS[XPAGE_VARIANTS.flosser_white_7], { handle: 'miroooo-water-flosser', color: 'White' });
+  assert.deepEqual(KNOWN_VARIANTS[XPAGE_VARIANTS.flosser_white_4], { handle: 'miroooo-water-flosser', color: 'White' });
+});
+
+test('water flosser is blocked in normalizeCartItems and rejected by checkout prepare in US', async () => {
+  const flosserByHandle = { productHandle: 'flosser', color: 'Black', quantity: 1 };
+  const flosserByVariant = { productHandle: 'miroooo-water-flosser', variantId: XPAGE_VARIANTS.flosser_black_7, color: 'Black', quantity: 1 };
+
+  assert.deepEqual(normalizeCartItems([flosserByHandle]), []);
+  assert.deepEqual(normalizeCartItems([flosserByVariant], false), []);
+  assert.throws(() => normalizeCartItems([flosserByHandle], true), /no longer available/);
+  assert.throws(() => normalizeCartItems([flosserByVariant], true), /no longer available/);
+
+  const mock = mockStandardCheckout();
+  try {
+    const response = await POST(request([flosserByVariant]));
+    const body = await response.json();
+    assert.equal(response.status, 400);
+    assert.equal(body.code, 'INVALID_CART');
+    assert.match(body.error, /no longer available/);
+
+    const variantIdOnlyResponse = await POST(request([{ variantId: XPAGE_VARIANTS.flosser_white_4, quantity: 1 }]));
+    const variantIdOnlyBody = await variantIdOnlyResponse.json();
+    assert.equal(variantIdOnlyResponse.status, 400);
+    assert.equal(variantIdOnlyBody.code, 'INVALID_CART');
+    assert.equal(mock.calls.length, 0);
+  } finally {
+    mock.restore();
   }
-  assert.equal(flosser.bundles[0].price, 69.00);
-  assert.equal(flosser.bundles[0].compareAt, 139.00);
-  assert.equal(flosser.bundles[0].formattedPrice, '$69.00');
-  assert.equal(flosser.bundles[0].formattedCompareAt, '$139.00');
-  assert.equal(flosser.bundles[0].promoPrice, 62.10);
-  assert.equal(flosser.bundles[0].savingText, '50% OFF');
-
-  assert.equal(flosser.bundles[1].price, 124.20);
-  assert.equal(flosser.bundles[1].compareAt, 278.00);
-  assert.equal(flosser.bundles[1].formattedPrice, '$124.20');
-  assert.equal(flosser.bundles[1].formattedCompareAt, '$278.00');
-  assert.equal(flosser.bundles[1].savingText, 'SAVE $153.80');
-
-  assert.equal(flosser.bundles[2].price, 175.95);
-  assert.equal(flosser.bundles[2].compareAt, 417.00);
-  assert.equal(flosser.bundles[2].formattedPrice, '$175.95');
-  assert.equal(flosser.bundles[2].formattedCompareAt, '$417.00');
-  assert.equal(flosser.bundles[2].savingText, 'SAVE $241.05');
 });
 
-test('flosser cart calculates $69.00 subtotal, $139.00 compareAt, and unlocks complimentary gift card in US', () => {
-  const normalized = normalizeCartItems([{ productHandle: 'flosser', color: 'Black', quantity: 1 }]);
-  assert.equal(normalized.length, 1);
-  assert.equal(normalized[0].productHandle, 'miroooo-water-flosser');
-  assert.equal(normalized[0].unitPrice, 69.00);
-  assert.equal(normalized[0].comparePrice, 139.00);
+test('Miroooo Heads are $13 flat ($16 compareAt), old prices normalize, and subscriptions are rejected', async () => {
+  for (const model of ['x1', 'x2'] as const) {
+    const product = PRODUCTS[`miroooo-${model}-heads`];
+    assert.equal(product.price, 13);
+    assert.equal(product.compareAt, 16);
+    assert.equal(product.formattedPrice, '$13');
+    assert.equal(product.formattedCompareAt, '$16');
 
-  // Single flosser totals
-  const singleTotals = calculateTotals(normalized, []);
-  assert.equal(singleTotals.subtotal, 69.00);
-  assert.equal(singleTotals.compareAt, 139.00);
-  assert.equal(singleTotals.finalSubtotal, 69.00);
-  assert.equal(singleTotals.unlockedGiftsCount, 1);
-  assert.equal(singleTotals.giftsValue, 10.00);
-  assert.equal(singleTotals.hasFreeGiftCard, true);
+    for (const [quantity, oldUnitPrice] of [[1, 13], [3, 11], [6, 9]]) {
+      const [item] = normalizeCartItems([{ ...head(model, quantity), unitPrice: oldUnitPrice, comparePrice: 13 }], true);
+      assert.equal(item.unitPrice, 13);
+      assert.equal(item.comparePrice, 16);
+      const total = totals([item]);
+      assert.equal(total.finalSubtotal, quantity * 13);
+      assert.equal(total.totalSavings, quantity * 3);
+      assert.equal(total.shipping, quantity === 6 ? 0 : 2.99);
+    }
+  }
 
-  // Multiple flossers: compareAt is strictly quantity * 139
-  const multiNormalized = normalizeCartItems([
-    { productHandle: 'water-flosser', color: 'White', quantity: 2 },
-  ]);
-  const multiTotals = calculateTotals(multiNormalized, []);
-  assert.equal(multiTotals.compareAt, 278.00);
-  assert.equal(multiTotals.subtotal, 138.00);
-  assert.equal(multiTotals.hasFreeGiftCard, true);
+  const subscriptionByTitle = { ...head('x2'), title: 'Miroooo X2 Heads Plan (Subscription)' };
+  const subscriptionByOption = { ...head('x1'), purchaseOption: 'subscription' };
+  assert.deepEqual(normalizeCartItems([subscriptionByTitle]), []);
+  assert.deepEqual(normalizeCartItems([subscriptionByOption]), []);
+  assert.throws(() => normalizeCartItems([subscriptionByTitle], true), /one-time purchase/);
+  assert.throws(() => normalizeCartItems([subscriptionByOption], true), /one-time purchase/);
 
-  // Fallback check: if comparePrice is omitted, base compare is guaranteed to be 139.0
-  const unpricedFlosser = [{
-    id: 'flosser-test',
-    productHandle: 'miroooo-water-flosser',
-    productId: 'a2f69a15-e357-403b-a11c-b3912eb49b1d',
-    variantId: XPAGE_VARIANTS.flosser_black_7,
-    title: 'Miroooo Water Flosser',
-    color: 'Black',
-    quantity: 1,
-    unitPrice: 69.00,
-    comparePrice: 0,
-    image: '',
-    url: '/products/miroooo-water-flosser',
-  }];
-  const fallbackTotals = calculateTotals(unpricedFlosser, []);
-  assert.equal(fallbackTotals.compareAt, 139.00);
+  const response = await POST(request([subscriptionByOption]));
+  const body = await response.json();
+  assert.equal(response.status, 400);
+  assert.equal(body.code, 'INVALID_CART');
 });
 
-test('Miroooo X2 Heads supports subscription ($10) and one-time bundles (1 @ $13, 3 @ $33, 6 @ $54) with $13 compareAt', () => {
-  const x2HeadsProduct = PRODUCTS['miroooo-x2-heads'];
-  assert.equal(x2HeadsProduct.compareAt, 13.0);
-  assert.equal(x2HeadsProduct.formattedCompareAt, '$13');
-
-  // 1. Subscription Plan (1 pack @ $10.00, compare at $13.00)
-  const subItem = {
-    id: 'x2-heads-sub',
-    productHandle: 'miroooo-x2-heads',
-    productId: x2HeadsProduct.plusBaseProductId,
-    variantId: x2HeadsProduct.variants[0].id,
-    title: 'Miroooo X2 Heads Plan (Subscription)',
-    subtitle: '2 Extra Brush Heads (Every 2 Months)',
-    color: 'Default',
-    quantity: 1,
-    unitPrice: 10.0,
-    comparePrice: 13.0,
-    image: x2HeadsProduct.variants[0].image,
-    url: '/products/miroooo-x2-heads',
-  };
-  const subTotals = calculateTotals([subItem], []);
-  assert.equal(subTotals.subtotal, 10.00);
-  assert.equal(subTotals.compareAt, 13.00);
-  assert.equal(subTotals.totalSavings, 3.00);
-
-  // 2. One-Time Buy 1 (1 pack @ $13.00, compare at $13.00, no cut)
-  const buy1Item = {
-    ...subItem,
-    id: 'x2-heads-1',
-    title: 'Miroooo X2 Heads (1 Packs)',
-    subtitle: '2 Brush Heads (One-Time Purchase)',
-    quantity: 1,
-    unitPrice: 13.0,
-    comparePrice: 13.0,
-  };
-  const buy1Totals = calculateTotals([buy1Item], []);
-  assert.equal(buy1Totals.subtotal, 13.00);
-  assert.equal(buy1Totals.compareAt, 13.00);
-  assert.equal(buy1Totals.totalSavings, 0.00);
-
-  // 3. One-Time Buy 3 (3 packs @ $11.00 each = $33.00, compare at $39.00)
-  const buy3Item = {
-    ...subItem,
-    id: 'x2-heads-3',
-    title: 'Miroooo X2 Heads (3 Packs)',
-    subtitle: '6 Brush Heads (One-Time Purchase)',
-    quantity: 3,
-    unitPrice: 11.0,
-    comparePrice: 13.0,
-  };
-  const buy3Totals = calculateTotals([buy3Item], []);
-  assert.equal(buy3Totals.subtotal, 33.00);
-  assert.equal(buy3Totals.compareAt, 39.00);
-  assert.equal(buy3Totals.totalSavings, 6.00);
-
-  // 4. One-Time Buy 6 (6 packs @ $9.00 each = $54.00, compare at $78.00)
-  const buy6Item = {
-    ...subItem,
-    id: 'x2-heads-6',
-    title: 'Miroooo X2 Heads (6 Packs)',
-    subtitle: '12 Brush Heads (One-Time Purchase)',
-    quantity: 6,
-    unitPrice: 9.0,
-    comparePrice: 13.0,
-  };
-  const buy6Totals = calculateTotals([buy6Item], []);
-  assert.equal(buy6Totals.subtotal, 54.00);
-  assert.equal(buy6Totals.compareAt, 78.00);
-  assert.equal(buy6Totals.totalSavings, 24.00);
-
-  // 5. Cart Normalization preserves custom X2 heads pricing and identities
-  const normalized = normalizeCartItems([
-    {
-      productHandle: 'miroooo-x2-heads',
-      quantity: 3,
-      unitPrice: 11.0,
-      comparePrice: 13.0,
-      title: 'Miroooo X2 Heads (3 Packs)',
-      subtitle: '6 Brush Heads (One-Time Purchase)',
-    },
-  ]);
-  assert.equal(normalized.length, 1);
-  assert.equal(normalized[0].unitPrice, 11.0);
-  assert.equal(normalized[0].comparePrice, 13.0);
-  assert.equal(normalized[0].quantity, 3);
-  assert.equal(normalized[0].title, 'Miroooo X2 Heads (3 Packs)');
-  assert.equal(normalized[0].subtitle, '6 Brush Heads (One-Time Purchase)');
+test('free tracked delivery ($59 threshold, $2.99 below) uses the after-discount subtotal', () => {
+  assert.equal(totals([head('x2', 4)]).shipping, 2.99);
+  assert.equal(totals([head('x2', 4)]).grandTotal, 54.99);
+  assert.equal(totals([head('x2', 5)]).shipping, 0);
+  assert.equal(totals([head('x2', 5)]).grandTotal, 65);
+  assert.equal(totals([x2Grey], ['BLACKFRIDAY10']).shipping, 0);
+  assert.equal(totals([x2Grey], ['BLACKFRIDAY10']).grandTotal, 76.5);
 });
-
-

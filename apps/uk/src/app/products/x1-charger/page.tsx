@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "Miroooo X1 Charging Dock | Minimalist Magnetic Induction Base",
   description:
     "Official Miroooo X1 magnetic induction charging dock with weighted non-slip silicone base and USB-C connectivity.",
-  alternates: { canonical: "https://www.trymiroooo.com/products/miroooo-x1-charging-dock" },
+  alternates: { canonical: "https://www.miroooo.us/products/miroooo-x1-charging-dock" },
 };
 
 export default function Page() {

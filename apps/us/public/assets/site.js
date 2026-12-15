@@ -41,70 +41,16 @@
     "MV", "BN", "BT", "TL", "MO"
   ];
 
-  const UK_COUNTRIES = ["GB", "UK", "IM", "JE", "GG"];
-
-  const EUROZONE_COUNTRIES = [
-    "DE", "FR", "IT", "ES", "NL", "BE", "IE", "AT", "PT", "FI",
-    "GR", "LU", "EE", "LV", "LT", "SK", "SI", "CY", "MT"
-  ];
-
   const CURRENCY_CONFIGS = {
-    GBP: { code: "GBP", symbol: "£", rate: 1.0 },
-    USD: { code: "USD", symbol: "$", rate: 1.30 },
-    AUD: { code: "AUD", symbol: "$", rate: 1.95 },
-    CAD: { code: "CAD", symbol: "$", rate: 1.78 },
-    NZD: { code: "NZD", symbol: "$", rate: 2.12 },
-    EUR: { code: "EUR", symbol: "€", rate: 1.17 },
-    CHF: { code: "CHF", symbol: "CHF ", rate: 1.13 },
-    SEK: { code: "SEK", symbol: "kr ", rate: 13.50 },
-    NOK: { code: "NOK", symbol: "kr ", rate: 13.80 },
-    DKK: { code: "DKK", symbol: "kr. ", rate: 8.75 }
+    USD: { code: "USD", symbol: "$", rate: 1.0 }
   };
 
-  function resolveCurrencyByCountry(countryCode) {
-    if (!countryCode) return { ...CURRENCY_CONFIGS.GBP, isUK: true, isAsia: false };
-    const code = String(countryCode).trim().toUpperCase();
-
-    if (UK_COUNTRIES.includes(code)) {
-      return { ...CURRENCY_CONFIGS.GBP, isUK: true, isAsia: false };
-    }
-    if (ASIA_COUNTRIES.includes(code)) {
-      return { ...CURRENCY_CONFIGS.GBP, isUK: false, isAsia: true };
-    }
-    if (code === "US") {
-      return { ...CURRENCY_CONFIGS.USD, isUK: false, isAsia: false };
-    }
-    if (code === "AU") {
-      return { ...CURRENCY_CONFIGS.AUD, isUK: false, isAsia: false };
-    }
-    if (code === "CA") {
-      return { ...CURRENCY_CONFIGS.CAD, isUK: false, isAsia: false };
-    }
-    if (code === "NZ") {
-      return { ...CURRENCY_CONFIGS.NZD, isUK: false, isAsia: false };
-    }
-    if (EUROZONE_COUNTRIES.includes(code)) {
-      return { ...CURRENCY_CONFIGS.EUR, isUK: false, isAsia: false };
-    }
-    if (code === "CH") {
-      return { ...CURRENCY_CONFIGS.CHF, isUK: false, isAsia: false };
-    }
-    if (code === "SE") {
-      return { ...CURRENCY_CONFIGS.SEK, isUK: false, isAsia: false };
-    }
-    if (code === "NO") {
-      return { ...CURRENCY_CONFIGS.NOK, isUK: false, isAsia: false };
-    }
-    if (code === "DK") {
-      return { ...CURRENCY_CONFIGS.DKK, isUK: false, isAsia: false };
-    }
-
-    // Other non-Asia default to USD
+  function resolveCurrencyByCountry(_countryCode) {
     return { ...CURRENCY_CONFIGS.USD, isUK: false, isAsia: false };
   }
 
   const currencyListeners = [];
-  let activeCurrency = { ...CURRENCY_CONFIGS.GBP, isUK: true, isAsia: false };
+  let activeCurrency = { ...CURRENCY_CONFIGS.USD, isUK: false, isAsia: false };
 
   // 1. Check URL parameters (?currency=USD or ?country=US)
   let initialResolved = false;
@@ -114,24 +60,22 @@
     const paramCountry = (urlParams.get("country") || "").toUpperCase();
 
     if (paramCurr && CURRENCY_CONFIGS[paramCurr]) {
-      const isAsia = paramCurr === "GBP" && paramCountry ? ASIA_COUNTRIES.includes(paramCountry) : false;
-      const isUK = paramCurr === "GBP" && !isAsia;
       activeCurrency = {
         ...CURRENCY_CONFIGS[paramCurr],
-        isUK: isUK,
-        isAsia: isAsia
+        isUK: false,
+        isAsia: false
       };
       initialResolved = true;
       try {
-        localStorage.setItem("miroooo_currency", paramCurr);
-        if (paramCountry) localStorage.setItem("miroooo_user_country", paramCountry);
+        localStorage.setItem("miroooo_currency", "USD");
+        if (paramCountry) localStorage.setItem("miroooo_user_country", "US");
       } catch (_) {}
     } else if (paramCountry) {
       activeCurrency = resolveCurrencyByCountry(paramCountry);
       initialResolved = true;
       try {
-        localStorage.setItem("miroooo_user_country", paramCountry);
-        localStorage.setItem("miroooo_currency", activeCurrency.code);
+        localStorage.setItem("miroooo_user_country", "US");
+        localStorage.setItem("miroooo_currency", "USD");
       } catch (_) {}
     }
   } catch (_) {}
@@ -139,19 +83,8 @@
   // 2. Check localStorage if not resolved via URL
   if (!initialResolved) {
     try {
-      const storedCountry = localStorage.getItem("miroooo_user_country");
-      const storedCurr = localStorage.getItem("miroooo_currency");
-      if (storedCountry) {
-        activeCurrency = resolveCurrencyByCountry(storedCountry);
-        initialResolved = true;
-      } else if (storedCurr && CURRENCY_CONFIGS[storedCurr]) {
-        activeCurrency = {
-          ...CURRENCY_CONFIGS[storedCurr],
-          isUK: storedCurr === "GBP",
-          isAsia: false
-        };
-        initialResolved = true;
-      }
+      localStorage.setItem("miroooo_user_country", "US");
+      localStorage.setItem("miroooo_currency", "USD");
     } catch (_) {}
   }
 
@@ -183,29 +116,18 @@
       };
     },
 
-    convert(gbpAmount) {
-      const num = Number(gbpAmount) || 0;
-      if (activeCurrency.isAsia || activeCurrency.isUK) {
-        return num;
-      }
-      return Number((num * activeCurrency.rate).toFixed(2));
+    convert(usdAmount) {
+      return Number(usdAmount) || 0;
     },
 
-    format(gbpAmount) {
-      const num = Number(gbpAmount) || 0;
-      if (activeCurrency.isAsia || activeCurrency.isUK || activeCurrency.code === "GBP") {
-        return Number.isInteger(num) ? "£" + num : "£" + num.toFixed(2);
-      }
-      const converted = Number((num * activeCurrency.rate).toFixed(2));
-      return activeCurrency.symbol + converted.toFixed(2);
+    format(usdAmount) {
+      const num = Number(usdAmount) || 0;
+      return Number.isInteger(num) ? "$" + num : "$" + num.toFixed(2);
     },
 
     formatConverted(convertedAmount) {
       const num = Number(convertedAmount) || 0;
-      if (activeCurrency.isAsia || activeCurrency.isUK || activeCurrency.code === "GBP") {
-        return Number.isInteger(num) ? "£" + num : "£" + num.toFixed(2);
-      }
-      return activeCurrency.symbol + num.toFixed(2);
+      return Number.isInteger(num) ? "$" + num : "$" + num.toFixed(2);
     },
 
     onCurrencyChange(fn) {
@@ -214,32 +136,27 @@
       }
     },
 
-    setCurrency(currencyCode) {
-      const code = String(currencyCode || "").trim().toUpperCase();
-      if (CURRENCY_CONFIGS[code]) {
-        activeCurrency = {
-          ...CURRENCY_CONFIGS[code],
-          isUK: code === "GBP",
-          isAsia: false
-        };
-        try {
-          localStorage.setItem("miroooo_currency", code);
-        } catch (_) {}
-        this.updateAllElements();
-        notifyCurrencyChange();
-        if (typeof window.MirooooCart?.renderCartDrawer === "function") {
-          window.MirooooCart.renderCartDrawer();
-        }
+    setCurrency(_currencyCode) {
+      activeCurrency = {
+        ...CURRENCY_CONFIGS.USD,
+        isUK: false,
+        isAsia: false
+      };
+      try {
+        localStorage.setItem("miroooo_currency", "USD");
+      } catch (_) {}
+      this.updateAllElements();
+      notifyCurrencyChange();
+      if (typeof window.MirooooCart?.renderCartDrawer === "function") {
+        window.MirooooCart.renderCartDrawer();
       }
     },
 
-    setCountry(countryCode) {
-      if (!countryCode) return;
-      const code = String(countryCode).trim().toUpperCase();
-      activeCurrency = resolveCurrencyByCountry(code);
+    setCountry(_countryCode) {
+      activeCurrency = resolveCurrencyByCountry("US");
       try {
-        localStorage.setItem("miroooo_user_country", code);
-        localStorage.setItem("miroooo_currency", activeCurrency.code);
+        localStorage.setItem("miroooo_user_country", "US");
+        localStorage.setItem("miroooo_currency", "USD");
       } catch (_) {}
       this.updateAllElements();
       notifyCurrencyChange();
@@ -249,16 +166,16 @@
     },
 
     updateAllElements() {
-      document.querySelectorAll("[data-price-gbp]").forEach((el) => {
-        const gbp = parseFloat(el.getAttribute("data-price-gbp"));
-        if (!isNaN(gbp)) {
-          el.textContent = this.format(gbp);
+      document.querySelectorAll("[data-price-usd], [data-price-gbp]").forEach((el) => {
+        const usd = parseFloat(el.getAttribute("data-price-usd") || el.getAttribute("data-price-gbp"));
+        if (!isNaN(usd)) {
+          el.textContent = this.format(usd);
         }
       });
-      document.querySelectorAll("[data-price-compare-gbp]").forEach((el) => {
-        const gbp = parseFloat(el.getAttribute("data-price-compare-gbp"));
-        if (!isNaN(gbp)) {
-          el.textContent = this.format(gbp);
+      document.querySelectorAll("[data-price-compare-usd], [data-price-compare-gbp]").forEach((el) => {
+        const usd = parseFloat(el.getAttribute("data-price-compare-usd") || el.getAttribute("data-price-compare-gbp"));
+        if (!isNaN(usd)) {
+          el.textContent = this.format(usd);
         }
       });
     }
@@ -266,149 +183,8 @@
 
   window.MirooooCurrency = MirooooCurrency;
 
-  // Exchange Rates Cache & Live Fetch Engine
-  const RATES_CACHE_KEY = "miroooo_rates_cache";
-  const RATES_CACHE_TTL = 12 * 60 * 60 * 1000; // 12 hours
-
-  function applyRates(rates) {
-    if (!rates || typeof rates !== "object") return;
-    let rateChanged = false;
-    Object.keys(CURRENCY_CONFIGS).forEach((code) => {
-      if (code !== "GBP" && typeof rates[code] === "number" && rates[code] > 0) {
-        CURRENCY_CONFIGS[code].rate = rates[code];
-        if (activeCurrency.code === code) {
-          activeCurrency.rate = rates[code];
-          rateChanged = true;
-        }
-      }
-    });
-    if (rateChanged) {
-      MirooooCurrency.updateAllElements();
-      notifyCurrencyChange();
-      if (typeof window.MirooooCart?.renderCartDrawer === "function") {
-        window.MirooooCart.renderCartDrawer();
-      }
-    }
-  }
-
-  // Load from cache initially
-  try {
-    const cachedData = localStorage.getItem(RATES_CACHE_KEY);
-    if (cachedData) {
-      const parsed = JSON.parse(cachedData);
-      if (parsed && parsed.rates) {
-        applyRates(parsed.rates);
-      }
-    }
-  } catch (_) {}
-
-  // Live Exchange Rate Fetching
-  function fetchLiveRates() {
-    let shouldFetch = true;
-    try {
-      const cachedData = localStorage.getItem(RATES_CACHE_KEY);
-      if (cachedData) {
-        const parsed = JSON.parse(cachedData);
-        if (parsed && parsed.timestamp && (Date.now() - parsed.timestamp < RATES_CACHE_TTL) && parsed.rates) {
-          shouldFetch = false;
-        }
-      }
-    } catch (_) {}
-
-    if (!shouldFetch) return;
-
-    fetch("https://open.er-api.com/v6/latest/GBP")
-      .then(function (res) {
-        if (!res.ok) throw new Error("Primary rates API error");
-        return res.json();
-      })
-      .then(function (data) {
-        if (data && data.rates) {
-          applyRates(data.rates);
-          try {
-            localStorage.setItem(RATES_CACHE_KEY, JSON.stringify({
-              timestamp: Date.now(),
-              rates: data.rates
-            }));
-          } catch (_) {}
-        } else {
-          throw new Error("Invalid primary rates format");
-        }
-      })
-      .catch(function () {
-        fetch("https://api.exchangerate-api.com/v4/latest/GBP")
-          .then(function (res) {
-            if (!res.ok) throw new Error("Fallback rates API error");
-            return res.json();
-          })
-          .then(function (data) {
-            if (data && data.rates) {
-              applyRates(data.rates);
-              try {
-                localStorage.setItem(RATES_CACHE_KEY, JSON.stringify({
-                  timestamp: Date.now(),
-                  rates: data.rates
-                }));
-              } catch (_) {}
-            }
-          })
-          .catch(function (err) {
-            console.warn("Live exchange rate fetch failed; using fallback rates.", err);
-          });
-      });
-  }
-
-  fetchLiveRates();
-
-  // Asynchronous Geo Background Detection (if not explicitly overridden via query param)
-  (function detectUserGeoCurrency() {
-    try {
-      const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.get("currency") || urlParams.get("country")) return;
-    } catch (_) {}
-
-    function applyDetectedCountry(country) {
-      if (!country) return;
-      const resolved = resolveCurrencyByCountry(country);
-      try {
-        localStorage.setItem("miroooo_user_country", country);
-        localStorage.setItem("miroooo_currency", resolved.code);
-      } catch (_) {}
-      if (resolved.code !== activeCurrency.code || resolved.isAsia !== activeCurrency.isAsia || resolved.isUK !== activeCurrency.isUK) {
-        activeCurrency = resolved;
-        MirooooCurrency.updateAllElements();
-        notifyCurrencyChange();
-        if (typeof window.MirooooCart?.renderCartDrawer === "function") {
-          window.MirooooCart.renderCartDrawer();
-        }
-      }
-    }
-
-    try {
-      fetch("/api/geo/check")
-        .then(function (r) { return r.json(); })
-        .then(function (data) {
-          if (data && data.country) {
-            applyDetectedCountry(data.country);
-          } else {
-            fetch("https://api.country.is/")
-              .then(function (r) { return r.json(); })
-              .then(function (r) {
-                if (r && r.country) applyDetectedCountry(r.country);
-              })
-              .catch(function () {});
-          }
-        })
-        .catch(function () {
-          fetch("https://api.country.is/")
-            .then(function (r) { return r.json(); })
-            .then(function (r) {
-              if (r && r.country) applyDetectedCountry(r.country);
-            })
-            .catch(function () {});
-        });
-    } catch (_) {}
-  })();
+  function applyRates(_rates) {}
+  function fetchLiveRates() {}
 
   const arrowIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   const accountIcon = '<svg class="icon icon-account icon-lg" viewBox="0 0 24 24" stroke="currentColor" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="10.5" height="10.5" x="6.75" y="1.75" rx="5.25"></rect><path stroke-linecap="round" d="M12 15.5c1.5 0 4 .333 4.5.5.5.167 3.7.8 4.5 2 1 1.5 1 2 1 4m-10-6.5c-1.5 0-4 .333-4.5.5-.5.167-3.7.8-4.5 2-1 1.5-1 2-1 4"></path></svg>';
@@ -609,8 +385,8 @@ ${tickerItemSet.repeat(12)}
           <div class="service-strip__item">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="service-strip__icon" aria-hidden="true"><rect x="1" y="5" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 18 16 18 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
             <div>
-              <strong>Tracked UK delivery</strong>
-              <span>Free with every brush</span>
+              <strong>Tracked US delivery</strong>
+              <span>Free from $59</span>
             </div>
           </div>
           <div class="service-strip__item">
@@ -636,7 +412,7 @@ ${tickerItemSet.repeat(12)}
               <p class="site-footer__tagline">Quietly precise electric toothbrushes, built to make better brushing feel uncomplicated.</p>
               <div class="site-footer__address">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="site-footer__address-icon" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                <span>71-75 Shelton St, London WC2H 9JQ, UK</span>
+                <span>131 Continental Dr Suite 305, Newark, DE 19713, USA</span>
               </div>
             </div>
 
@@ -676,7 +452,7 @@ ${tickerItemSet.repeat(12)}
             <div class="site-footer__column site-footer__column--touch">
               <h4 class="site-footer__heading">GET IN TOUCH</h4>
               <div class="site-footer__touch-content">
-                <p class="site-footer__hours">Operating Hours<br>Monday - Friday - 9am - 5pm GMT</p>
+                <p class="site-footer__hours">Operating Hours<br>Monday - Friday - 9am - 6pm EST</p>
                 <p class="site-footer__email">
                   <a href="mailto:support@trymiroooo.com" class="underline underline-offset-4" style="color: #ffffff;">support@trymiroooo.com</a>
                 </p>
@@ -703,7 +479,6 @@ ${tickerItemSet.repeat(12)}
               <li><img src="/assets/icons/mastercard.svg" alt="Mastercard" width="38" height="24" loading="lazy" decoding="async" /></li>
               <li><img src="/assets/icons/amex.svg" alt="American Express" width="38" height="24" loading="lazy" decoding="async" /></li>
               <li><img src="/assets/icons/jcb.svg" alt="JCB" width="38" height="24" loading="lazy" decoding="async" /></li>
-              <li><img src="/assets/icons/paypal.svg" alt="PayPal" width="38" height="24" loading="lazy" decoding="async" /></li>
             </ul>
           </div>
         </footer>
@@ -941,7 +716,7 @@ ${tickerItemSet.repeat(12)}
                     <div class="shop-drawer__info">
                       <span class="shop-drawer__eyebrow">The Essential</span>
                       <h3 class="shop-drawer__product-title">Miroooo X1</h3>
-                      <span class="shop-drawer__price"><span data-price-gbp="69">${MirooooCurrency.format(69)}</span> <s class="shop-drawer__compare" data-price-compare-gbp="139">${MirooooCurrency.format(139)}</s></span>
+                      <span class="shop-drawer__price"><span data-price-usd="85">${MirooooCurrency.format(85)}</span> <s class="shop-drawer__compare" data-price-compare-usd="169">${MirooooCurrency.format(169)}</s></span>
                     </div>
                     <svg class="shop-drawer__arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px!important;height:16px!important;min-width:16px!important;max-width:16px!important;min-height:16px!important;max-height:16px!important;flex-shrink:0!important;"><polyline points="9 18 15 12 9 6"></polyline></svg>
                   </a>
@@ -949,12 +724,12 @@ ${tickerItemSet.repeat(12)}
                 <li>
                   <a href="/products/miroooo-x2" class="shop-drawer__card" data-shop-item="brush-x2">
                     <div class="shop-drawer__thumb">
-                      <img src="/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-silver-global-dental-innovation-award.webp" alt="Miroooo X2" width="140" height="140" loading="lazy" />
+                      <img src="/assets_ref/x2/gallery/b6.webp" alt="Miroooo X2" width="140" height="140" loading="lazy" />
                     </div>
                     <div class="shop-drawer__info">
                       <span class="shop-drawer__eyebrow">Flagship Pro</span>
                       <h3 class="shop-drawer__product-title">Miroooo X2</h3>
-                      <span class="shop-drawer__price"><span data-price-gbp="69">${MirooooCurrency.format(69)}</span> <s class="shop-drawer__compare" data-price-compare-gbp="139">${MirooooCurrency.format(139)}</s></span>
+                      <span class="shop-drawer__price"><span data-price-usd="85">${MirooooCurrency.format(85)}</span> <s class="shop-drawer__compare" data-price-compare-usd="169">${MirooooCurrency.format(169)}</s></span>
                     </div>
                     <svg class="shop-drawer__arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px!important;height:16px!important;min-width:16px!important;max-width:16px!important;min-height:16px!important;max-height:16px!important;flex-shrink:0!important;"><polyline points="9 18 15 12 9 6"></polyline></svg>
                   </a>
@@ -974,7 +749,7 @@ ${tickerItemSet.repeat(12)}
                     <div class="shop-drawer__info">
                       <span class="shop-drawer__eyebrow">Replacement</span>
                       <h3 class="shop-drawer__product-title">Miroooo X1 Heads</h3>
-                      <span class="shop-drawer__price" data-price-gbp="10">${MirooooCurrency.format(10)}</span>
+                      <span class="shop-drawer__price" data-price-usd="13">${MirooooCurrency.format(13)}</span>
                     </div>
                     <svg class="shop-drawer__arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px!important;height:16px!important;min-width:16px!important;max-width:16px!important;min-height:16px!important;max-height:16px!important;flex-shrink:0!important;"><polyline points="9 18 15 12 9 6"></polyline></svg>
                   </a>
@@ -987,7 +762,7 @@ ${tickerItemSet.repeat(12)}
                     <div class="shop-drawer__info">
                       <span class="shop-drawer__eyebrow">Replacement</span>
                       <h3 class="shop-drawer__product-title">Miroooo X2 Heads</h3>
-                      <span class="shop-drawer__price" data-price-gbp="10">${MirooooCurrency.format(10)}</span>
+                      <span class="shop-drawer__price" data-price-usd="13">${MirooooCurrency.format(13)}</span>
                     </div>
                     <svg class="shop-drawer__arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px!important;height:16px!important;min-width:16px!important;max-width:16px!important;min-height:16px!important;max-height:16px!important;flex-shrink:0!important;"><polyline points="9 18 15 12 9 6"></polyline></svg>
                   </a>
@@ -1087,7 +862,7 @@ ${tickerItemSet.repeat(12)}
     };
   }
 
-  // Live UK Midnight Countdown Engine (Europe/London timezone)
+  // Live US Midnight Countdown Engine (America/New_York timezone)
   function initGlobalUKCountdown() {
     const timerElements = document.querySelectorAll("#x2CountdownTimer, #x2UkCountdown, .x2-uk-countdown");
     if (!timerElements.length) return;
@@ -1095,8 +870,8 @@ ${tickerItemSet.repeat(12)}
     const getUKMidnightRemaining = () => {
       try {
         const now = new Date();
-        const dtf = new Intl.DateTimeFormat('en-GB', {
-          timeZone: 'Europe/London',
+        const dtf = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/New_York',
           hour: '2-digit',
           minute: '2-digit',
           second: '2-digit',
@@ -1448,7 +1223,7 @@ ${tickerItemSet.repeat(12)}
       id: "travel-case",
       name: "Luxury Travel Case",
       subtitle: "Protect & travel in style",
-      value: "£16",
+      value: "$16",
       valueNum: 16,
       image: "https://cdn.shopify.com/s/files/1/0810/6023/3561/files/Grey-color-5.jpg?v=1734444578&width=120"
     },
@@ -1456,7 +1231,7 @@ ${tickerItemSet.repeat(12)}
       id: "brush-heads",
       name: "2x Extra DuPont Brush Heads",
       subtitle: "Ultra-soft DuPont bristles",
-      value: "£20",
+      value: "$20",
       valueNum: 20,
       image: "https://cdn.shopify.com/s/files/1/0810/6023/3561/files/Grey-color-4.jpg?v=1734444578&width=120"
     }
@@ -1596,8 +1371,8 @@ ${tickerItemSet.repeat(12)}
         window.__mirooooMicrosoftAds.trackCheckout({
           content_type: "product",
           content_name: itemsToProcess[0]?.title || "Miroooo Toothbrush",
-          currency: "GBP",
-          value: itemsToProcess[0]?.unitPrice || 69
+          currency: "USD",
+          value: itemsToProcess[0]?.unitPrice || 85
         });
       } catch (_) {}
     }
@@ -1685,8 +1460,8 @@ ${tickerItemSet.repeat(12)}
                 subtitle: (h === "miroooo-x2-heads" ? "DuPont precision heads for Miroooo X2." : (h === "miroooo-x1-heads" ? "DuPont precision heads for Miroooo X1." : (h === "miroooo-x2" ? "Includes free luxury travel case, wall-mounted storage & 90-day battery life." : "Electric Toothbrush with 32,000 VPM acoustic motor & 60-day battery."))),
                 color: color,
                 quantity: qty,
-                unitPrice: item.unitPrice || (h === "miroooo-x1-heads" || h === "miroooo-x2-heads" ? 10 : 69),
-                comparePrice: item.comparePrice || (h === "miroooo-x1-heads" || h === "miroooo-x2-heads" ? 10 : 139),
+                unitPrice: item.unitPrice || (h === "miroooo-x1-heads" || h === "miroooo-x2-heads" ? 13 : 85),
+                comparePrice: item.comparePrice || (h === "miroooo-x1-heads" || h === "miroooo-x2-heads" ? 16 : 169),
                 image: item.image || (h === "miroooo-x2-heads" ? "/assets_ref/x2/heads/B1.webp" : (h === "miroooo-x1-heads" ? "/assets_ref/x/gallery/miroooo-x1-replacement-brush-heads-beside-retail-carton.webp" : (h === "miroooo-x2" ? "/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-grey-checkout.webp" : "/assets_ref/x/gallery/miroooo-x1-sonic-electric-toothbrush-grey-retail-packaging.webp"))),
                 url: item.url || `/products/${h}`
               };
@@ -1720,8 +1495,8 @@ ${tickerItemSet.repeat(12)}
               subtitle: isX2Heads ? "DuPont precision heads for Miroooo X2." : "DuPont precision heads for Miroooo X1.",
               color: "Default",
               quantity: qty,
-              unitPrice: 10,
-              comparePrice: 10,
+              unitPrice: 13,
+              comparePrice: 16,
               image: isX2Heads ? "/assets_ref/x2/heads/B1.webp" : "/assets_ref/x/heads/1.webp",
               url: `/products/${handle}`
             });
@@ -1755,8 +1530,8 @@ ${tickerItemSet.repeat(12)}
                 subtitle: isX2 ? "Includes free luxury travel case, wall-mounted storage & 90-day battery life." : "Electric Toothbrush with 32,000 VPM acoustic motor & 60-day battery.",
                 color: normColor,
                 quantity: cCount,
-                unitPrice: 69,
-                comparePrice: 139,
+                unitPrice: 85,
+                comparePrice: 169,
                 image: img,
                 url: `/products/${handle}`
               });
@@ -1851,8 +1626,8 @@ ${tickerItemSet.repeat(12)}
             subtitle: newItem.subtitle || (isX2Heads ? "DuPont precision heads for Miroooo X2." : "DuPont precision heads for Miroooo X1."),
             color: "Default",
             quantity: qtyToAdd,
-            unitPrice: 10,
-            comparePrice: 10,
+            unitPrice: 13,
+            comparePrice: 16,
             image: newItem.image || (isX2Heads ? "/assets_ref/x2/heads/B1.webp" : "/assets_ref/x/heads/1.webp"),
             url: newItem.url || `/products/${handle}`
           });
@@ -1892,8 +1667,8 @@ ${tickerItemSet.repeat(12)}
               subtitle: isX2 ? "Includes free luxury travel case, wall-mounted storage & 90-day battery life." : "Electric Toothbrush with 32,000 VPM acoustic motor & 60-day battery.",
               color: color,
               quantity: count,
-              unitPrice: 69,
-              comparePrice: 139,
+              unitPrice: 85,
+              comparePrice: 169,
               image: img,
               url: `/products/${handle}`
             });
@@ -2116,18 +1891,18 @@ ${tickerItemSet.repeat(12)}
         }
       }
 
-      const baseBrushCompareSavings = (x2Count * (139 - 69)) + (x1Count * (139 - 69));
+      const baseBrushCompareSavings = (x2Count * (169 - 85)) + (x1Count * (169 - 85));
       const bundleSavings = baseBrushCompareSavings + x1BundleDiscount;
-      const x2Net = (x2Count * 69) - x2BundlePromoDiscount;
-      const x1Net = (x1Count * 69) - x1BundleDiscount;
-      const headsNet = (x2HeadsCount * 10) + (x1HeadsCount * 10);
+      const x2Net = (x2Count * 85) - x2BundlePromoDiscount;
+      const x1Net = (x1Count * 85) - x1BundleDiscount;
+      const headsNet = (x2HeadsCount * 13) + (x1HeadsCount * 13);
       const brushSubtotal = Math.max(0, x2Net + x1Net);
       const subtotal = Math.max(0, brushSubtotal + headsNet);
       const welcomeDiscount = hasManualCode ? Math.round(brushSubtotal * 0.10) : 0;
 
       let totalGiftValueNum = 0;
-      if (extraBrushHeadSets > 0) totalGiftValueNum += extraBrushHeadSets * 10;
-      if (extraX1BrushHeadSets > 0) totalGiftValueNum += extraX1BrushHeadSets * 10;
+      if (extraBrushHeadSets > 0) totalGiftValueNum += extraBrushHeadSets * 13;
+      if (extraX1BrushHeadSets > 0) totalGiftValueNum += extraX1BrushHeadSets * 13;
 
       const totalDiscountNum = bundleSavings + x2BundlePromoDiscount + totalGiftValueNum + welcomeDiscount;
 
@@ -2188,7 +1963,7 @@ ${tickerItemSet.repeat(12)}
         const heads = sets * 2;
         const title = `Free Miroooo X2 Heads (${sets} ${sets > 1 ? "Sets" : "Set"})`;
         const subtitle = `${sets} complimentary ${sets > 1 ? "sets contain" : "set contains"} ${heads} DuPont precision heads for Miroooo X2.`;
-        const compareVal = sets * 10;
+        const compareVal = sets * 13;
         itemsHtml += `
           <div class="miroooo-cart-item">
             <div class="miroooo-cart-item-thumb">
@@ -2674,7 +2449,7 @@ ${tickerItemSet.repeat(12)}
           window.__mirooooMicrosoftAds.trackCheckout({
             content_type: "product",
             content_name: "Quiz Personalised Match",
-            currency: "GBP"
+            currency: "USD"
           });
         } catch (_) {}
       }

@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { ShopPage } from "@/components/pages/ShopPage";
 
 export const metadata: Metadata = {
-  title: "Shop All Miroooo Electric Toothbrushes & Accessories | UK",
+  title: "Shop All Miroooo Electric Toothbrushes & Accessories | US",
   description:
     "Explore the complete Miroooo collection: Miroooo X1 acoustic sonic toothbrush, Miroooo X2 45° Bass sweep toothbrush, and precision replacement heads.",
-  alternates: { canonical: "https://www.trymiroooo.com/all-products" },
+  alternates: { canonical: "https://www.miroooo.us/all-products" },
 };
 
 export default function Page() {

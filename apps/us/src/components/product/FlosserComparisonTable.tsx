@@ -5,9 +5,8 @@ import { PRODUCTS } from '@/data/products';
 
 export function FlosserComparisonTable() {
   const product = PRODUCTS['miroooo-water-flosser'] || PRODUCTS['water-flosser'] || PRODUCTS['flosser'];
-  const currentPrice = product?.formattedPrice || '$69';
-  const oldPrice = product?.formattedCompareAt || '$139';
-  const isUk = currentPrice.includes('£');
+  const currentPrice = product?.formattedPrice || '$85';
+  const oldPrice = product?.formattedCompareAt || '$169';
 
   const competitors = [
     {
@@ -23,7 +22,7 @@ export function FlosserComparisonTable() {
       ipx7: true,
       usbc: false,
       gift: false,
-      price: isUk ? '£89' : '$99',
+      price: '$99',
     },
     {
       name: 'Philips 3000',
@@ -38,7 +37,7 @@ export function FlosserComparisonTable() {
       ipx7: false,
       usbc: false,
       gift: false,
-      price: isUk ? '£99' : '$119',
+      price: '$119',
     },
     {
       name: 'Oral-B Aquacare',
@@ -53,7 +52,7 @@ export function FlosserComparisonTable() {
       ipx7: true,
       usbc: false,
       gift: false,
-      price: isUk ? '£79' : '$89',
+      price: '$89',
     },
     {
       name: 'Panasonic EW',
@@ -68,7 +67,7 @@ export function FlosserComparisonTable() {
       ipx7: true,
       usbc: false,
       gift: false,
-      price: isUk ? '£85' : '$99',
+      price: '$99',
     },
   ];
 
@@ -666,13 +665,13 @@ export function FlosserComparisonTable() {
                   </div>
                 </div>
                 <div className="miroooo-comp-m-val-cell">
-                  <span className="miroooo-comp-m-price-competitor">{isUk ? '£89' : '$99'}</span>
+                  <span className="miroooo-comp-m-price-competitor">$99</span>
                 </div>
                 <div className="miroooo-comp-m-val-cell">
-                  <span className="miroooo-comp-m-price-competitor">{isUk ? '£99' : '$119'}</span>
+                  <span className="miroooo-comp-m-price-competitor">$119</span>
                 </div>
                 <div className="miroooo-comp-m-val-cell">
-                  <span className="miroooo-comp-m-price-competitor">{isUk ? '£79' : '$89'}</span>
+                  <span className="miroooo-comp-m-price-competitor">$89</span>
                 </div>
               </div>
             </div>

@@ -6,6 +6,7 @@ export type TimelineEvent = {
   date: string;
   completed: boolean;
   stage: TrackingStage;
+  source?: "order" | "carrier";
 };
 
 export type TrackingItem = {

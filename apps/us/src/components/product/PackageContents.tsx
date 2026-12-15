@@ -34,8 +34,8 @@ export function PackageContents({
   if (isWaterFlosser) {
     const isWhite = color?.toLowerCase() === 'white';
     const flosserImgSrc = isWhite
-      ? '/assets_ref/flosser/gallery/miroooo-water-flosser-white-complete-set.webp'
-      : '/assets_ref/flosser/gallery/miroooo-water-flosser-black-complete-set.webp';
+      ? '/assets_ref/flosser/gallery/miroooo-water-flosser-white-7-attachments-precision-kit-uk.webp'
+      : '/assets_ref/flosser/gallery/miroooo-water-flosser-black-7-attachments-precision-kit-uk.webp';
 
     const effectiveNozzles = nozzleCount === 4 ? 4 : 7;
     const giftCardDisplay = giftCardValue || '$10';
@@ -90,7 +90,7 @@ export function PackageContents({
                 <div className="rich-text">
                   <h2 className="heading leading-none title-sm"><em className="highlighted-text inline-block not-italic relative" style={{ color: '#fff', WebkitTextFillColor: '#fff' }}>Package Contents</em></h2>
                   <div className="rte leading-normal body subtext-md text-opacity" style={{ color: 'rgba(255,255,255,.8)' }}>
-                    <p>Miroooo X1 sonic electric toothbrush in chosen colour, 1x magnetic wireless charger dock, 1x fluted travel case, 3x DuPont™ replacement brush heads (1x extra head + 2x free gift heads), 1x protective hygiene travel cap, 1x USB-C fast charging cable (adapter not included), and 1x luxury packaging box &amp; user manual.</p>
+                    <p>Miroooo X1 sonic electric toothbrush in chosen color, 1x magnetic wireless charger dock, 1x fluted travel case, 3x DuPont™ replacement brush heads (1x extra head + 2x free gift heads), 1x protective hygiene travel cap, 1x USB-C fast charging cable (adapter not included), and 1x luxury packaging box &amp; user manual.</p>
                   </div>
                 </div>
               </div>

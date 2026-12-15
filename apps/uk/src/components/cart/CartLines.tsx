@@ -2,9 +2,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ChevronDown, Minus, Plus, Trash2 } from "lucide-react";
-import { HEADS_COMPARE_PRICE, isBrushHeads } from "@/lib/commerce";
+import { headsComparePrice, isBrushHeads } from "@/lib/commerce";
 import { useCart } from "@/context/CartContext";
-import { formatGBP } from "@/lib/cart";
+import { formatPriceAmount, minimumCartQuantity } from "@/lib/cart";
 import { brushBoxContents, type BrushBoxItem } from "@/data/brush-box-contents";
 
 function IncludedInTheBox({
@@ -92,34 +92,33 @@ export function CartLines({
   onNavigate?: () => void;
 }) {
   const { items, totals, updateQuantity, removeItem } = useCart();
-  const hasFlosser = items.some((i) => i.productHandle === 'miroooo-water-flosser');
+  const hasFlosser = items.some((i) => i.productHandle === "miroooo-water-flosser");
   const hasFreeGiftCard = Boolean(totals.hasFreeGiftCard && hasFlosser);
   const cls = (page: string, panel: string) => (drawer ? panel : page);
   return (
     <>
       {[
         ...items
-          .filter((item) => item.productHandle !== "miroooo-package-protection")
           .map((item) => ({
-          ...item,
-          comparePrice: isBrushHeads(item.productHandle) ? HEADS_COMPARE_PRICE : item.comparePrice,
-          subtitle:
-            item.productHandle === "miroooo-x2"
-              ? "Includes free luxury travel case, wall-mounted storage & 90-day battery life."
-              : item.productHandle === "miroooo-x"
-                ? "Electric Toothbrush with 32,000 VPM acoustic motor & 60-day battery."
-                : item.productHandle === "miroooo-package-protection"
-                  ? "Complete transit damage, loss, and doorstep theft guarantee."
-                  : isBrushHeads(item.productHandle) ? `${item.quantity * 2} brush heads` : item.subtitle,
-          gift: false,
-          badgeText: undefined as string | undefined,
-          alt: item.title,
-        })),
+            ...item,
+            comparePrice: isBrushHeads(item.productHandle) ? headsComparePrice() : item.comparePrice,
+            subtitle:
+              item.productHandle === "miroooo-x2"
+                ? "Includes free luxury travel case, wall-mounted storage & 90-day battery life."
+                : item.productHandle === "miroooo-x"
+                  ? "Electric Toothbrush with 32,000 VPM acoustic motor & 60-day battery."
+                  : item.productHandle === "miroooo-package-protection"
+                    ? "Complete transit damage, loss, and doorstep theft guarantee."
+                    : item.subtitle || (item.productHandle.endsWith("-heads") ? `DuPont precision heads for Miroooo ${item.productHandle === "miroooo-x2-heads" ? "X2" : "X1"}.` : ""),
+            gift: false,
+            badgeText: undefined as string | undefined,
+            alt: item.title,
+          })),
         ...(hasFreeGiftCard
           ? [
               {
                 id: "gift-miroooo-gift-card",
-                title: "Free Miroooo Digital Gift Card (£10)",
+                title: "Free Miroooo Digital Gift Card ($10)",
                 subtitle:
                   "Official Miroooo digital voucher. Instant email delivery. Expires in 3 months.",
                 image: "/assets_ref/gifts/miroooo-x2-silver-digital-gift-card.webp",
@@ -129,8 +128,8 @@ export function CartLines({
                 comparePrice: 10,
                 quantity: 1,
                 gift: true,
-                badgeText: "UNLOCKED 1 COMPLIMENTARY VOUCHER (£10 VALUE)",
-                alt: "Miroooo official digital gift card £10 complimentary voucher",
+                badgeText: "UNLOCKED 1 COMPLIMENTARY VOUCHER ($10 VALUE)",
+                alt: "Miroooo official digital gift card $10 complimentary voucher",
               },
             ]
           : []),
@@ -172,7 +171,7 @@ export function CartLines({
                     onClick={onNavigate}
                     className="cart-line-item__title-link"
                   >
-                    {isBrushHeads(item.productHandle) ? `${item.title} (${item.quantity} ${item.quantity === 1 ? "Pack" : "Packs"})` : item.title}
+                    {item.title}
                   </Link>
                 </h2>
                 <p
@@ -196,7 +195,7 @@ export function CartLines({
                     "miroooo-cart-item-price",
                   )}
                 >
-                  {item.gift ? "Free" : formatGBP(item.productHandle.endsWith('-heads') ? item.unitPrice * item.quantity : item.unitPrice)}
+                  {item.gift ? "Free" : formatPriceAmount(item.productHandle.endsWith("-heads") ? item.unitPrice * item.quantity : item.unitPrice)}
                 </span>
                 {item.comparePrice > item.unitPrice && (
                   <s
@@ -205,7 +204,7 @@ export function CartLines({
                       "miroooo-cart-item-compare",
                     )}
                   >
-                    {formatGBP(item.productHandle.endsWith('-heads') ? item.comparePrice * item.quantity : item.comparePrice)}
+                    {formatPriceAmount(item.productHandle.endsWith("-heads") ? item.comparePrice * item.quantity : item.comparePrice)}
                   </s>
                 )}
               </div>
@@ -236,7 +235,8 @@ export function CartLines({
                       type="button"
                       className={cls("cart-stepper-btn", "miroooo-stepper-btn")}
                       onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                                            aria-label="Decrease quantity"
+                      disabled={item.quantity > 1 && item.quantity <= minimumCartQuantity(item)}
+                      aria-label="Decrease quantity"
                     >
                       <Minus size={14} strokeWidth={2.5} />
                     </button>

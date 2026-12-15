@@ -2,16 +2,17 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { SupportActions } from './SupportActions';
 
 export function AboutPage() {
   return (
     <div className="about-page-wrapper">
       <main id="main">
-        {/* HERO BANNER SECTION (Restored Reception / London Studio Image) */}
+        {/* HERO BANNER SECTION */}
         <header className="about-hero" aria-labelledby="about-hero-title">
           <img
             src="/assets/about/about-hero-banner.jpg"
-            alt="Miroooo Reception & London Headquarters"
+            alt="Miroooo Considered Oral Care"
             className="about-hero__bg"
             loading="eager"
             decoding="async"
@@ -30,7 +31,7 @@ export function AboutPage() {
                 effortless.
               </p>
 
-              {/* Clean Trust Signals (No Royal Mail) */}
+              {/* Clean Trust Signals */}
               <div className="about-hero-pills">
                 <span className="about-hero-pill">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -42,7 +43,7 @@ export function AboutPage() {
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
-                  51g Aerospace Aluminium
+                  51g Aerospace Aluminum
                 </span>
                 <span className="about-hero-pill">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -54,7 +55,7 @@ export function AboutPage() {
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
-                  London Studio
+                  2-Year US Warranty
                 </span>
               </div>
             </div>
@@ -126,7 +127,7 @@ export function AboutPage() {
                   pressure-sensor feedback, 60-to-90-day cobalt cell endurance, and a balanced, featherlight grip.
                 </p>
                 <p className="about-copy">
-                  Today, thousands of customers across the UK trust Miroooo for a calmer, more effective clean.
+                  Today, thousands of customers across the US trust Miroooo for a calmer, more effective clean.
                 </p>
               </div>
 
@@ -185,7 +186,7 @@ export function AboutPage() {
                 <h3 className="about-val-title">Tested for Precision</h3>
                 <p className="about-val-copy">
                   Every Miroooo brush is rigorously tested with DuPont™ bristles and balanced acoustic vibration
-                  frequencies for safe enamel protection. Certified UKCA, CE, and IPX7 100% waterproof.
+                  frequencies for safe enamel protection. Certified CE and IPX7 100% waterproof.
                 </p>
               </article>
 
@@ -208,8 +209,8 @@ export function AboutPage() {
                 </div>
                 <h3 className="about-val-title">Privacy First</h3>
                 <p className="about-val-copy">
-                  256-bit encrypted checkout and 100% secure payment handling. Customer information is managed
-                  strictly in accordance with UK GDPR.
+                  256-bit encrypted checkout and 100% secure payment handling. Customer information is handled
+                  strictly in accordance with applicable US privacy standards.
                 </p>
               </article>
 
@@ -232,8 +233,8 @@ export function AboutPage() {
                 </div>
                 <h3 className="about-val-title">30-Day Risk-Free Trial</h3>
                 <p className="about-val-copy">
-                  Experience Miroooo at home for 30 days. If you don&apos;t love the calmer acoustic clean, return it for a
-                  full refund. Backed by our 1-Year UK Warranty.
+                  Experience Miroooo at home for 30 days. If you don&apos;t love the calmer acoustic clean, reach out
+                  for support. Backed by our 2-Year US Warranty.
                 </p>
               </article>
             </div>
@@ -272,7 +273,7 @@ export function AboutPage() {
                 <div className="about-col-content">
                   <h3 className="about-col-title">Miroooo X1</h3>
                   <p className="about-col-desc">
-                    Ultra-light 51g aerospace aluminium unibody with 3 acoustic brushing modes and 60-day battery endurance.
+                    Ultra-light 51g aerospace aluminum unibody with 3 acoustic brushing modes and 60-day battery endurance.
                   </p>
                   <ul className="about-col-bullets">
                     <li>
@@ -285,7 +286,7 @@ export function AboutPage() {
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <polyline points="20 6 9 17 4 12" />
                       </svg>
-                      <span>51g Aerospace Aluminium</span>
+                      <span>51g Aerospace Aluminum</span>
                     </li>
                     <li>
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -297,7 +298,7 @@ export function AboutPage() {
                   <div className="about-col-footer">
                     <div className="about-col-price-stack">
                       <div className="about-col-price-row">
-                        <span className="about-col-price">From £69.00</span>
+                        <span className="about-col-price">From $85.00</span>
                       </div>
                     </div>
                     <div className="about-col-btn">
@@ -356,8 +357,8 @@ export function AboutPage() {
                   <div className="about-col-footer">
                     <div className="about-col-price-stack">
                       <div className="about-col-price-row">
-                        <span className="about-col-price">From £69.00</span>
-                        <span className="about-col-compare">£140.00</span>
+                        <span className="about-col-price">From $85.00</span>
+                        <span className="about-col-compare">$169.00</span>
                       </div>
                       <span className="about-col-deal-note">For today only, X2 at price of X1</span>
                     </div>
@@ -377,39 +378,26 @@ export function AboutPage() {
           </div>
         </section>
 
-        {/* SECTION 5: CUSTOMER SUPPORT & LONDON HQ (Centered Box) */}
+        {/* SECTION 5: CUSTOMER SUPPORT & US BUSINESS ADDRESS (Centered Box) */}
         <section className="about-section about-section--black" aria-labelledby="support-title">
           <div className="about-shell">
             <div className="about-support-container reveal">
               <div className="about-support-card">
-                <p className="about-eyebrow">SUPPORT &amp; HEADQUARTERS</p>
+                <p className="about-eyebrow">SUPPORT</p>
                 <h2 id="support-title" className="about-section-title">
                   Customer Support
                 </h2>
                 <p className="about-copy" style={{ maxWidth: '620px', margin: '0 auto 16px' }}>
-                  We believe exceptional products require equally exceptional service. Our UK-based support team is here
+                  We believe exceptional products require equally exceptional service. Our US-based support team is here
                   to assist with any questions about your brush, replacement heads, or orders.
                 </p>
 
                 <p className="about-address-text" style={{ fontSize: '0.875rem', color: '#666666', marginBottom: '24px' }}>
-                  <strong>Miroooo UK:</strong> 71-75 Shelton Street, Covent Garden, London, WC2H 9JQ, United Kingdom
+                  <strong>Miroooo US:</strong> 131 Continental Dr Suite 305, Newark, DE 19713, USA
                 </p>
 
                 <div className="about-support-pills">
-                  <a className="about-contact-pill about-contact-pill--primary" href="mailto:support@trymiroooo.com">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      style={{ width: '16px', height: '16px' }}
-                      aria-hidden="true"
-                    >
-                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                      <polyline points="22,6 12,13 2,6" />
-                    </svg>
-                    <span>support@trymiroooo.com</span>
-                  </a>
+                  <SupportActions />
 
                   <span className="about-contact-pill about-contact-pill--outline">
                     <svg
@@ -423,7 +411,7 @@ export function AboutPage() {
                       <circle cx="12" cy="12" r="10" />
                       <polyline points="12 6 12 12 16 14" />
                     </svg>
-                    <span>Monday to Friday, 9am - 5pm GMT</span>
+                    <span>Monday to Friday, 9am - 5pm Eastern Time</span>
                   </span>
                 </div>
 

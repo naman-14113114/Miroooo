@@ -137,10 +137,10 @@ export const FOOTER_NAV = {
     ],
   },
   contactInfo: {
-    title: 'London Headquarters',
-    address: '71-75 Shelton St, London WC2H 9JQ, United Kingdom',
+    title: 'Business Address',
+    address: '131 Continental Dr Suite 305, Newark, DE 19713, USA',
     email: 'support@trymiroooo.com',
-    hours: 'Monday – Friday: 9:00 AM – 5:00 PM GMT',
-    announcement: 'Free tracked UK delivery on orders £49 or more.',
+    hours: 'Monday – Friday: 9:00 AM – 5:00 PM Eastern Time',
+    announcement: 'Free Tracked US Delivery on orders $59+ across the United States.',
   },
 };

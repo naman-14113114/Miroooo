@@ -18,8 +18,12 @@
   letter-spacing: -0.015em;
 }
 
-.headingText {
-  display: inline-block;
+.giftHeading {
+  padding: 7px clamp(12px, 1.5vw, 20px);
+  border-radius: 999px;
+  background: #f4f4f1;
+  color: #171717;
+  font-size: clamp(18px, 2vw, 26px);
   white-space: nowrap;
 }
 
@@ -86,6 +90,10 @@
   border-color: rgba(255, 255, 255, 0.32);
 }
 
+.giftCard:hover .cardImage {
+  transform: scale(1.04);
+}
+
 .cardBadge {
   position: absolute;
   top: -12px;
@@ -137,7 +145,7 @@
   height: 100%;
   object-fit: contain;
   display: block;
-  border-radius: 12px;
+  transition: transform 0.25s ease;
 }
 
 .cardTitle {
@@ -417,33 +425,32 @@
 
 @media (max-width: 480px) {
   .giftsGrid {
-    gap: 6px;
+    gap: clamp(6px, 1.2vw, 10px);
   }
 
   .giftCard {
-    padding: 18px 6px 8px;
+    padding: 18px 8px 8px;
     border-radius: 16px;
-    min-height: auto;
+    min-height: unset;
   }
 
   .cardBadge {
-    padding: 2px 6px;
+    padding: 2px 7px;
     top: -10px;
   }
 
   .badgeFree,
   .badgeRegular {
-    font-size: 9px;
+    font-size: 9.5px;
   }
 
   .cardImageWrap {
     border-radius: 12px;
-    padding: 1.5px;
     background: transparent;
   }
 
   .cardTitle {
-    margin-top: 4px;
+    margin-top: 6px;
     font-size: clamp(14px, 3.2vw, 16px);
   }
 }

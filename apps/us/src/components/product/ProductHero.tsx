@@ -6,18 +6,28 @@ import { x1Gallery, x1GalleryMirooooX1 } from '@/data/x1Gallery';
 import { x2Gallery } from '@/data/x2Gallery';
 import { getFlosserHeroSlides } from '@/data/flosserGallery';
 import { ProductAccordions } from './ProductAccordions';
-import { PRODUCTS, Product } from '@/data/products';
-import { formatUSD, savingPercent } from '@/lib/money';
+import { getDefaultBrushColor, PRODUCTS, type Product } from '@/data/products';
+import { formatPriceAmount } from '@/lib/cart';
+import {
+  headsComparePrice,
+  headsDiscountPercent,
+  headsUnitPrice,
+  US_BRUSH_COMPARE_AT,
+  US_PAIR_PRICE,
+  US_TRIPLE_PRICE,
+} from '@/lib/commerce';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
 import { FreeBrushHeadsGift } from './FreeBrushHeadsGift';
 import { ShippingInfoTooltip } from '@/components/ui/ShippingInfoTooltip';
+import { useStickyAddToCart } from './useStickyAddToCart';
 
 interface ProductHeroProps {
   product: Product;
   initialColor?: string;
   onColorChange?: (color: string) => void;
   isSimpleBuybox?: boolean;
+  isPrimaryX2?: boolean;
   isMirooooX1Route?: boolean;
   isHalloween?: boolean;
 }
@@ -42,9 +52,10 @@ interface GallerySlide {
 
 export function ProductHero({
   product,
-  initialColor = 'Silver',
+  initialColor = getDefaultBrushColor(),
   onColorChange,
   isSimpleBuybox = false,
+  isPrimaryX2 = false,
   isMirooooX1Route = true,
   isHalloween = false,
 }: ProductHeroProps) {
@@ -52,12 +63,12 @@ export function ProductHero({
   const { addItem, addBundle } = useCart();
   const isX2 = product.handle === 'miroooo-x2';
   const isWaterFlosser = product.handle === 'miroooo-water-flosser' || product.handle === 'water-flosser';
-  const defaultInitialColor = initialColor && initialColor !== 'Silver' ? initialColor : (isWaterFlosser ? 'Black' : 'Silver');
+  const defaultInitialColor = initialColor || (isWaterFlosser ? 'Black' : getDefaultBrushColor());
 
   // Active color & tier state
   const [selectedColor, setSelectedColor] = useState<string>(defaultInitialColor);
   const [selectedTier, setSelectedTier] = useState<'single' | 'bundle-2' | 'bundle-3'>('single');
-  const [quantity, setQuantity] = useState<number>(1);
+  const [quantity, setQuantity] = useState(1);
 
   // Color choices per tier
   const [singleColor, setSingleColor] = useState<string>(initialColor);
@@ -67,54 +78,46 @@ export function ProductHero({
   // Addon checkbox for Buy 1 tier
   const [buy1HeadsChecked, setBuy1HeadsChecked] = useState(false);
   const [simpleHeadsChecked, setSimpleHeadsChecked] = useState(false);
-  const [simpleHeadsSets, setSimpleHeadsSets] = useState(1);
-
+  const [headsQuantity, setHeadsQuantity] = useState(1);
+  const maxHeadsQuantity = Math.max(1, 99 - quantity);
+  const simpleHeadsQuantity = Math.min(headsQuantity, maxHeadsQuantity);
+  function changeHeadsQuantity(delta: number) {
+    setHeadsQuantity(Math.max(1, Math.min(maxHeadsQuantity, simpleHeadsQuantity + delta)));
+    setSimpleHeadsChecked(true);
+  }
+  const headsHandle = isX2 ? 'miroooo-x2-heads' : 'miroooo-x1-heads';
+  const headsProduct = PRODUCTS[headsHandle];
+  const showHeadsAddon = isSimpleBuybox && !isPrimaryX2 && (isX2 || product.handle === 'miroooo-x');
+  const includeSimpleHeads = showHeadsAddon && simpleHeadsChecked;
   // Gallery active index & Lightbox state
   const [activeMediaIndex, setActiveMediaIndex] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [isLightboxZoomed, setIsLightboxZoomed] = useState(false);
-  const [isStickyVisible, setIsStickyVisible] = useState(false);
 
   // Urgency banner countdown timer
   const [urgencyTime, setUrgencyTime] = useState('09:15:54');
-  // Delivery timer countdown
-  const [deliveryCountdown, setDeliveryCountdown] = useState('14:38');
-  const [deliveryDateStr, setDeliveryDateStr] = useState(() => {
-    const targetDate = new Date();
-    targetDate.setDate(targetDate.getDate() + 5);
-    return targetDate.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'short' }).replace(',', '');
-  });
 
-  const heroCtaRef = useRef<HTMLButtonElement | null>(null);
+  const { heroCtaRef, isStickyVisible } = useStickyAddToCart();
   const navRef = useRef<HTMLDivElement | null>(null);
   const touchStartXRef = useRef<number>(0);
   const touchStartYRef = useRef<number>(0);
 
-  // Calculate midnight countdown & delivery date
+  // Calculate midnight countdown (US Eastern time)
   useEffect(() => {
-    let deliverySeconds = 14 * 60 + 38;
     const updateTimers = () => {
       const now = new Date();
 
-      // Countdown to midnight US time (America/New_York)
-      const londonParts = new Intl.DateTimeFormat('en-US', {
+      const easternParts = new Intl.DateTimeFormat('en-US', {
         timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
       }).formatToParts(now);
-      const londonValue = (type: string) => Number(londonParts.find((part) => part.type === type)?.value || 0);
-      const remaining = 86400 - ((londonValue('hour') % 24) * 3600 + londonValue('minute') * 60 + londonValue('second'));
+      const easternValue = (type: string) => Number(easternParts.find((part) => part.type === type)?.value || 0);
+      const remaining = 86400 - ((easternValue('hour') % 24) * 3600 + easternValue('minute') * 60 + easternValue('second'));
       const hours = Math.floor(remaining / 3600);
       const minutes = Math.floor((remaining % 3600) / 60);
       const seconds = remaining % 60;
       setUrgencyTime(
         `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
       );
-
-      // The reference displays a repeating 14:38 delivery countdown and a date five days ahead.
-      setDeliveryCountdown(`${String(Math.floor(deliverySeconds / 60)).padStart(2, '0')}:${String(deliverySeconds % 60).padStart(2, '0')}`);
-      deliverySeconds = deliverySeconds > 0 ? deliverySeconds - 1 : 14 * 60 + 38;
-      const targetDate = new Date(now);
-      targetDate.setDate(targetDate.getDate() + 5);
-      setDeliveryDateStr(targetDate.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'short' }).replace(',', ''));
     };
 
     updateTimers();
@@ -131,22 +134,6 @@ export function ProductHero({
     setBundle3Colors([color, bundle3Colors[1], bundle3Colors[2]]);
     setActiveMediaIndex(0);
   };
-
-  // Sticky Bar Scroll Observer
-  useEffect(() => {
-    const handleScroll = () => {
-      if (!heroCtaRef.current) return;
-      const rect = heroCtaRef.current.getBoundingClientRect();
-      if (rect.bottom < 0) {
-        setIsStickyVisible(true);
-      } else {
-        setIsStickyVisible(false);
-      }
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   useEffect(() => {
     const videos = document.querySelectorAll<HTMLVideoElement>('#MirooooGallerySlides video');
@@ -198,45 +185,51 @@ export function ProductHero({
     }
   };
 
-  // Pricing calculations
+  // Pricing calculations (US-only USD)
   const activeColor = isSimpleBuybox ? selectedColor : (selectedTier === 'single' ? singleColor : selectedColor);
   const activeVariant = product.variants.find((v) => v.color.toLowerCase() === (activeColor || '').toLowerCase()) || product.variants[0];
   const singlePrice = activeVariant?.price ?? product.price;
   const singleCompare = activeVariant?.compareAt ?? product.compareAt;
-  const bundle2Price = product.bundles?.[1]?.price ?? (singlePrice * 2 * 0.9);
-  const bundle2Compare = product.bundles?.[1]?.compareAt ?? (product.compareAt * 2);
-  const bundle3Price = product.bundles?.[2]?.price ?? (singlePrice * 3 * 0.85);
-  const bundle3Compare = product.bundles?.[2]?.compareAt ?? (product.compareAt * 3);
-  const headsPrice = PRODUCTS[isX2 ? "miroooo-x2-heads" : "miroooo-x1-heads"]?.price ?? 10;
+  const singleDiscountBadge = activeVariant?.discountBadge ?? `${Math.round((1 - singlePrice / singleCompare) * 100)}% OFF`;
+  const heroCompareAt = singleCompare;
+  const heroDiscountBadge = singleDiscountBadge;
+  const bundle2Price = US_PAIR_PRICE;
+  const bundle2Compare = US_BRUSH_COMPARE_AT * 2;
+  const bundle3Price = US_TRIPLE_PRICE;
+  const bundle3Compare = US_BRUSH_COMPARE_AT * 3;
 
-  const currentPrice = isSimpleBuybox
-    ? (isX2 ? singlePrice : singlePrice * quantity + (simpleHeadsChecked ? headsPrice * simpleHeadsSets : 0))
-    : selectedTier === 'single'
-    ? singlePrice + (buy1HeadsChecked ? headsPrice : 0)
-    : selectedTier === 'bundle-2'
-    ? bundle2Price
-    : bundle3Price;
+  const currentPrice =
+    isSimpleBuybox
+      ? (isX2 ? singlePrice * quantity - (quantity === 2 ? 10 : quantity === 3 ? 30 : 0)
+        : showHeadsAddon && quantity === 2 ? bundle2Price
+        : showHeadsAddon && quantity === 3 ? bundle3Price : singlePrice * quantity)
+        + (includeSimpleHeads ? headsUnitPrice(simpleHeadsQuantity) * simpleHeadsQuantity : 0)
+      : selectedTier === 'single'
+      ? singlePrice + (buy1HeadsChecked ? headsUnitPrice(1) : 0)
+      : selectedTier === 'bundle-2'
+      ? bundle2Price
+      : bundle3Price;
 
   const addToCartLabel = isWaterFlosser
     ? 'Add to Cart + Free Gift Card'
     : isSimpleBuybox
-    ? (isX2
-        ? 'Add to Cart + 3 Free Gifts'
-        : (quantity === 2
-            ? 'Add to Cart + Free 4 Brush Heads'
-            : quantity === 3
-            ? 'Add to Cart + Free 6 Brush Heads'
-            : 'Add to Cart + 3 Free Gifts'))
-    : isX2
-    ? (selectedTier === 'bundle-2'
+    ? (quantity === 2
+        ? 'Add to Cart + Free 4 Brush Heads'
+        : quantity === 3
+        ? 'Add to Cart + Free 6 Brush Heads'
+        : 'Add to Cart + 3 Free Gifts')
+    : (selectedTier === 'bundle-2'
         ? 'Add to Cart + Free 4 Brush Heads'
         : selectedTier === 'bundle-3'
         ? 'Add to Cart + Free 6 Brush Heads'
-        : (buy1HeadsChecked ? 'Add to Cart + 4 Heads' : 'Add to Cart + 3 Free Gifts'))
-    : `Add to Cart ${selectedTier === 'single' ? (buy1HeadsChecked ? '+ 2 Brush Heads' : '+ 3 Free Gifts') : selectedTier === 'bundle-2' ? '+ Free 2 Brush Heads' : '+ Free 4 Brush Heads'}`.trim();
+        : (buy1HeadsChecked ? 'Add to Cart + 4 Heads' : 'Add to Cart + 3 Free Gifts'));
+
+  const selectedColours = isSimpleBuybox ? [selectedColor] : selectedTier === 'single' ? [singleColor] : selectedTier === 'bundle-2' ? bundle2Colors : bundle3Colors;
+  const isSoldOut = selectedColours.some(color => product.variants.find(v => v.color === color)?.available === false);
 
   // Add to Cart handler
   const handleAddToCart = () => {
+    if (isSoldOut) return;
     if (isWaterFlosser) {
       if (isSimpleBuybox) {
         addItem({
@@ -263,14 +256,10 @@ export function ProductHero({
       addItem({
         productHandle: product.handle,
         color: selectedColor,
-        quantity: isX2 ? 1 : quantity,
+        quantity: isPrimaryX2 ? 1 : quantity,
       });
-      if (!isX2 && simpleHeadsChecked) {
-        addItem({
-          productHandle: 'miroooo-x1-heads',
-          color: 'Default',
-          quantity: simpleHeadsSets,
-        });
+      if (includeSimpleHeads) {
+        addItem({ productHandle: headsHandle, color: 'Default', quantity: simpleHeadsQuantity });
       }
       router.push('/cart');
       return;
@@ -316,7 +305,7 @@ export function ProductHero({
 
     const uprightGrip =
       colorLower === 'pink'
-        ? '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-pink-upright-grip.webp?v=pink-v3'
+        ? '/assets_ref/x2/gallery/miroooo-x2-rose-pink-sonic-electric-toothbrush-lightweight-handle.webp'
         : colorLower === 'grey'
         ? '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-grey-upright-grip.webp'
         : '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-silver-upright-grip.webp';
@@ -345,7 +334,7 @@ export function ProductHero({
       {
         type: 'image',
         src: uprightGrip,
-        alt: `Miroooo X2 Sonic Electric Toothbrush ${selectedColor} Upright Grip in Hand`,
+        alt: colorLower === 'pink' ? 'Miroooo X2 rose pink sonic electric toothbrush held in two hands, showing the brush head and power button' : `Miroooo X2 Sonic Electric Toothbrush ${selectedColor} Upright Grip in Hand`,
         thumbImg: uprightGrip,
         ...(colorLower === 'silver'
           ? {
@@ -358,7 +347,7 @@ export function ProductHero({
           : colorLower === 'pink'
           ? {
               badge: {
-                pos: 'miroooo-infographic-badge--top-left miroooo-infographic-badge--white',
+                pos: 'miroooo-infographic-badge--top-right',
                 title: '51g Ultra<br>Lightweight',
                 sub: 'Featherlight Handle For<br>Fatigue-Free Brushing',
               },
@@ -472,6 +461,16 @@ export function ProductHero({
         thumbImg: '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-precision-bristle-head-halo-ring.webp',
         isModesBadge: true,
       },
+      ...(colorLower === 'grey'
+        ? [
+            {
+              type: 'image' as const,
+              src: '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-grey-stone-vanity.webp',
+              alt: 'Miroooo X2 Sonic Electric Toothbrush Grey on Stone Vanity',
+              thumbImg: '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-grey-stone-vanity.webp',
+            },
+          ]
+        : []),
       {
         type: 'image',
         src: '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-aerospace-aluminum-body.webp',
@@ -479,7 +478,7 @@ export function ProductHero({
         thumbImg: '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-aerospace-aluminum-body.webp',
         badge: {
           pos: 'miroooo-infographic-badge--top-left miroooo-infographic-badge--white',
-          title: 'Aerospace<br>Aluminium Body',
+          title: 'Aerospace<br>Aluminum Body',
           sub: 'Precision CNC<br>Anodized Unibody',
         },
       },
@@ -565,7 +564,7 @@ export function ProductHero({
         ) {
           badge = {
             pos: 'miroooo-infographic-badge--top-left miroooo-infographic-badge--white',
-            title: 'Aerospace<br>Aluminium Body',
+            title: 'Aerospace<br>Aluminum Body',
             sub: 'Precision CNC<br>Anodized Unibody',
           };
         } else if (
@@ -692,7 +691,7 @@ export function ProductHero({
         } else if (src.includes('Grey-4.webp')) {
           badge = {
             pos: 'miroooo-infographic-badge--bottom-left miroooo-infographic-badge--white',
-            title: 'Aerospace<br>Aluminium Body',
+            title: 'Aerospace<br>Aluminum Body',
             sub: 'Precision CNC<br>Anodized Unibody',
           };
         }
@@ -714,7 +713,7 @@ export function ProductHero({
         } else if (src.includes('Grey-4.webp')) {
           badge = {
             pos: 'miroooo-infographic-badge--top-left',
-            title: 'Aerospace<br>Aluminium Body',
+            title: 'Aerospace<br>Aluminum Body',
             sub: 'Precision CNC<br>Anodized Unibody',
           };
         } else if (src.includes('Pink-5.webp')) {
@@ -775,7 +774,6 @@ export function ProductHero({
     router.prefetch('/cart');
   }, [router]);
 
-
   // Touch handlers for mobile swipe
   const handleTouchStart = (e: React.TouchEvent) => {
     if (e.touches.length === 1) {
@@ -804,16 +802,22 @@ export function ProductHero({
   const getColorThumbnail = (color: string) => {
     const col = color.toLowerCase();
     if (isWaterFlosser) {
-      if (col.includes('white')) return '/assets_ref/flosser/gallery/miroooo-water-flosser-white-complete-set.webp';
-      return '/assets_ref/flosser/gallery/miroooo-water-flosser-black-complete-set.webp';
+      if (col.includes('white')) {
+        return '/assets_ref/flosser/gallery/miroooo-cordless-water-flosser-white-porcelain-pedestal-uk.webp';
+      }
+      return '/assets_ref/flosser/gallery/miroooo-cordless-water-flosser-black-ivory-stone-uk.webp';
     }
     if (isX2) {
       if (col === 'pink') return '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-pink-checkout.webp';
       if (col === 'grey') return '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-grey-checkout.webp';
       return '/assets_ref/x2/gallery/miroooo-x2-sonic-electric-toothbrush-silver-checkout.webp';
     } else {
-      if (col === 'pink') return '/assets_ref/x/gallery/miroooo-x1-sonic-electric-toothbrush-pink-retail-packaging.webp';
-      if (col === 'grey') return '/assets_ref/x/gallery/miroooo-x1-sonic-electric-toothbrush-grey-retail-packaging.webp';
+      if (col === 'pink') {
+        return '/assets_ref/x/gallery/miroooo-x1-sonic-electric-toothbrush-pink-retail-packaging.webp';
+      }
+      if (col === 'grey') {
+        return '/assets_ref/x/gallery/miroooo-x1-sonic-electric-toothbrush-grey-retail-packaging.webp';
+      }
       return '/assets_ref/x/gallery/miroooo-x1-sonic-electric-toothbrush-silver-retail-packaging.webp';
     }
   };
@@ -822,22 +826,17 @@ export function ProductHero({
     <div id="shopify-section-template--24203751129433__main-product" className="shopify-section">
       <div className="section section--padding section--rounded relative" style={{ paddingTop: 0, paddingBottom: 0 }}>
         <div className="page-width relative">
-          <div
-            id="miroooo-urgency-banner"
-            className="x2-urgency-banner"
-            role="region"
-            aria-label="Limited Time Upgrade Offer"
-          >
+          <div id="miroooo-urgency-banner" className="x2-urgency-banner" role="region" aria-label="Limited Time Upgrade Offer">
             <div className="x2-urgency-banner__left">
               <span className="x2-urgency-banner__icon" aria-hidden="true">
                 🔥
               </span>
               <div className="x2-urgency-banner__text-wrap">
                 <span className="x2-urgency-banner__eyebrow">
-                  BLACK FRIDAY SALE
+                  CHRISTMAS SALE
                 </span>
                 <strong className="x2-urgency-banner__headline">
-                  {isWaterFlosser ? 'Free Miroooo Digital Gift Card ($10 Value) Included' : isX2 ? 'Get X2 at price of X1 + 3 Free Gifts for today only' : '3 Free Gifts for today only'}
+                  {isWaterFlosser ? 'Free Miroooo Digital Gift Card ($10 Value) Included' : isX2 ? 'Get X2 + 3 Free Gifts for today only' : '3 Free Gifts for today only'}
                 </strong>
               </div>
             </div>
@@ -852,7 +851,7 @@ export function ProductHero({
 
               <div className="x2-urgency-banner__timer-block">
                 <span className="x2-timer-label">OFFER ENDS IN</span>
-                <span className="x2-timer-digits" id="x2CountdownTimer" aria-live="off" aria-label="Offer ends at US midnight">
+                <span className="x2-timer-digits" id="x2CountdownTimer" aria-live="off" aria-label="Offer ends at midnight Eastern time">
                   {urgencyTime}
                 </span>
               </div>
@@ -1139,88 +1138,219 @@ export function ProductHero({
               <div className="product__price grid gap-2 mt-1" id="main-product-price-section">
                 <div className="flex flex-wrap items-baseline gap-2" style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
                   <span className="text-2xl sm:text-3xl font-extrabold text-white" id="main-price-display" style={{ fontSize: '1.85rem', fontWeight: 800, color: '#ffffff' }}>
-                    {isWaterFlosser ? '$69' : formatUSD(singlePrice)}
+                    {formatPriceAmount(singlePrice)}
                   </span>
-                  <span className="text-base sm:text-lg price-compare-strike" id="main-compare-price-display" style={{ color: 'rgba(255, 255, 255, 0.55)', fontSize: '1.15rem' }}>
-                    {isWaterFlosser ? '$139' : formatUSD(singleCompare)}
-                  </span>
-                  <div className="inline-flex items-center gap-2 py-0.5" id="main-discount-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontFamily: "var(--font-didot), 'Playfair Display', Georgia, serif", fontSize: '24px', fontWeight: 400, lineHeight: 1, color: '#00b67a', letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}>50% OFF</span>
-                    <span aria-hidden="true" style={{ display: 'inline-block', width: '1px', height: '22px', background: 'rgba(255, 255, 255, 0.3)', flexShrink: 0 }} />
-                    <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left', lineHeight: 1.15, flexShrink: 0 }}>
-                      <span style={{ fontFamily: "var(--font-inter), Inter, sans-serif", fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#ffffff', lineHeight: 1.15 }}>BLACK FRIDAY</span>
-                      <span style={{ fontFamily: "var(--font-inter), Inter, sans-serif", fontSize: '10px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255, 255, 255, 0.75)', lineHeight: 1.15 }}>EARLY ACCESS</span>
+                  {heroCompareAt > singlePrice && (
+                    <span className="text-base sm:text-lg price-compare-strike" id="main-compare-price-display" title={`Compare at ${formatPriceAmount(heroCompareAt)}`} style={{ color: 'rgba(255, 255, 255, 0.55)', fontSize: '1.15rem' }}>
+                      {formatPriceAmount(heroCompareAt)}
+                    </span>
+                  )}
+                  {heroCompareAt > singlePrice && (
+                    <div className="inline-flex items-center gap-2 py-0.5" id="main-discount-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ fontFamily: "var(--font-didot), 'Playfair Display', Georgia, serif", fontSize: '24px', fontWeight: 400, lineHeight: 1, color: '#00b67a', letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}>{heroDiscountBadge}</span>
+                      <span aria-hidden="true" style={{ display: 'inline-block', width: '1px', height: '22px', background: 'rgba(255, 255, 255, 0.3)', flexShrink: 0 }} />
+                      <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left', lineHeight: 1.15, flexShrink: 0 }}>
+                        <span style={{ fontFamily: "var(--font-inter), Inter, sans-serif", fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#ffffff', lineHeight: 1.15 }}>CHRISTMAS</span>
+                        <span style={{ fontFamily: "var(--font-inter), Inter, sans-serif", fontSize: '10px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255, 255, 255, 0.75)', lineHeight: 1.15 }}>SALE</span>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               </div>
 
               {/* 3. Bullet Features */}
-              <div className="product__features-list my-4" style={{ margin: '16px 0' }}>
-                <ul style={{ listStyle: 'none', padding: 0, margin: 0, color: 'rgba(255, 255, 255, 0.9)', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.95rem' }}>
-                  {isWaterFlosser ? (
-                    <>
-                      <li style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span style={{ color: '#ffffff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', flexShrink: 0, background: 'rgba(255, 255, 255, 0.08)', borderRadius: '50%', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
-                          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+              <div className="product__features-list my-4" style={{ margin: '16px 0 18px 0' }}>
+                {isWaterFlosser ? (
+                  <ul style={{ listStyle: 'none', padding: 0, margin: 0, color: 'rgba(255, 255, 255, 0.9)', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.95rem' }}>
+                    <li style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <span style={{ color: '#ffffff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', flexShrink: 0, background: 'rgba(255, 255, 255, 0.08)', borderRadius: '50%', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+                      </span>
+                      <span><strong>60–138 PSI Precision Micro-Jets</strong> powered by high-frequency piston pump.</span>
+                    </li>
+                    <li style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <span style={{ color: '#ffffff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', flexShrink: 0, background: 'rgba(255, 255, 255, 0.08)', borderRadius: '50%', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="16" height="10" rx="2" ry="2"></rect><line x1="22" y1="11" x2="22" y2="13"></line><polyline points="11 9 9 12 12 12 10 15"></polyline></svg>
+                      </span>
+                      <span>Up to <strong>60 days battery life</strong> (2000mAh) on a single 3-hour USB-C charge.</span>
+                    </li>
+                    <li style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <span style={{ color: '#ffffff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', flexShrink: 0, background: 'rgba(255, 255, 255, 0.08)', borderRadius: '50%', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+                      </span>
+                      <span>Includes <strong>7 specialized precision nozzles</strong> + Free {formatPriceAmount(10)} Miroooo Gift Voucher.</span>
+                    </li>
+                    <li style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <span style={{ color: '#ffffff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', flexShrink: 0, background: 'rgba(255, 255, 255, 0.08)', borderRadius: '50%', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                      </span>
+                      <span><strong>320ml High-Capacity Reservoir</strong> with IPX7 100% submersible waterproof rating.</span>
+                    </li>
+                  </ul>
+                ) : (
+                  <ul
+                    aria-label="Key product specifications"
+                    style={{
+                      listStyle: 'none',
+                      padding: 0,
+                      margin: 0,
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                      columnGap: '14px',
+                      rowGap: '12px',
+                      color: 'rgba(255, 255, 255, 0.9)',
+                      fontSize: 'clamp(12.5px, 1.05vw, 13.75px)',
+                      lineHeight: 1.35,
+                    }}
+                  >
+                    {[
+                      {
+                        key: 'battery',
+                        icon: (
+                          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <rect x="2.5" y="6.75" width="16.5" height="10.5" rx="2.75" />
+                            <path d="M21.25 10.25v3.5" />
+                            <path d="M11.5 9.25 9 12.25h3.25l-1.75 2.5" />
+                          </svg>
+                        ),
+                        label: (
+                          <>
+                            <strong style={{ color: '#ffffff', fontWeight: 700 }}>{isX2 ? '90-day' : '60-day'}</strong> battery on one charge
+                          </>
+                        ),
+                      },
+                      {
+                        key: 'vpm',
+                        icon: (
+                          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M2 12h2.75l2.1-5.25 3.1 10.5 3.1-12 2.9 8.75 1.8-2H22" />
+                          </svg>
+                        ),
+                        label: (
+                          <>
+                            <strong style={{ color: '#ffffff', fontWeight: 700 }}>{isX2 ? '40,000' : '32,000'}</strong> sonic vibrations / min
+                          </>
+                        ),
+                      },
+                      {
+                        key: 'modes',
+                        icon: (
+                          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="7.75" strokeDasharray="3.2 2.8" />
+                            <circle cx="12" cy="12" r="2.75" />
+                            <circle cx="12" cy="4.25" r="1.1" fill="currentColor" stroke="none" />
+                            <circle cx="18.7" cy="15.85" r="1.1" fill="currentColor" stroke="none" />
+                            <circle cx="5.3" cy="15.85" r="1.1" fill="currentColor" stroke="none" />
+                          </svg>
+                        ),
+                        label: (
+                          <>
+                            <strong style={{ color: '#ffffff', fontWeight: 700 }}>3 modes:</strong> Whitening, Standard, Deep
+                          </>
+                        ),
+                      },
+                      {
+                        key: 'body',
+                        icon: (
+                          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
+                            <path d="M16 8 3 21" />
+                            <path d="M17.5 15H9" />
+                          </svg>
+                        ),
+                        label: (
+                          <>
+                            <strong style={{ color: '#ffffff', fontWeight: 700 }}>51g</strong> aluminum body
+                          </>
+                        ),
+                      },
+                      {
+                        key: 'case',
+                        icon: (
+                          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <rect x="7" y="2.75" width="10" height="18.5" rx="5" />
+                            <path d="M7.25 11.25h9.5" />
+                            <path d="M7.25 13.75h9.5" />
+                          </svg>
+                        ),
+                        label: (
+                          <>
+                            <strong style={{ color: '#ffffff', fontWeight: 700 }}>Free</strong> luxury travel case
+                          </>
+                        ),
+                      },
+                      isX2
+                        ? {
+                            key: 'quiet',
+                            icon: (
+                              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M3.5 10.25v3.5" />
+                                <path d="M7.75 7.5v9" />
+                                <path d="M12 4.5v15" />
+                                <path d="M16.25 7.5v9" />
+                                <path d="M20.5 10.25v3.5" />
+                              </svg>
+                            ),
+                            label: (
+                              <>
+                                <strong style={{ color: '#ffffff', fontWeight: 700 }}>Whisper-quiet</strong> (&lt;45 dB)
+                              </>
+                            ),
+                          }
+                        : {
+                            key: 'charger',
+                            icon: (
+                              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M13 3 5.5 13.5H11l-1 7.5 8.5-10.5H13V3z" />
+                              </svg>
+                            ),
+                            label: (
+                              <>
+                                <strong style={{ color: '#ffffff', fontWeight: 700 }}>Induction charger</strong> + 2 heads
+                              </>
+                            ),
+                          },
+                    ].map((item) => (
+                      <li
+                        key={item.key}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '10px',
+                          minWidth: 0,
+                        }}
+                      >
+                        <span
+                          style={{
+                            color: '#ffffff',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: '30px',
+                            height: '30px',
+                            flexShrink: 0,
+                            borderRadius: '50%',
+                            background: 'radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04) 72%)',
+                            border: '1px solid rgba(255, 255, 255, 0.24)',
+                            boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2px 8px rgba(0, 0, 0, 0.45)',
+                          }}
+                        >
+                          {item.icon}
                         </span>
-                        <span><strong>60–138 PSI Precision Micro-Jets</strong> powered by high-frequency piston pump.</span>
-                      </li>
-                      <li style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span style={{ color: '#ffffff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', flexShrink: 0, background: 'rgba(255, 255, 255, 0.08)', borderRadius: '50%', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
-                          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="16" height="10" rx="2" ry="2"></rect><line x1="22" y1="11" x2="22" y2="13"></line><polyline points="11 9 9 12 12 12 10 15"></polyline></svg>
+                        <span style={{ letterSpacing: '-0.005em', color: 'rgba(255, 255, 255, 0.88)' }}>
+                          {item.label}
                         </span>
-                        <span>Up to <strong>60 days battery life</strong> (2000mAh) on a single 3-hour USB-C charge.</span>
                       </li>
-                      <li style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span style={{ color: '#ffffff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', flexShrink: 0, background: 'rgba(255, 255, 255, 0.08)', borderRadius: '50%', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
-                          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
-                        </span>
-                        <span>Includes <strong>7 specialized precision nozzles</strong> + Free $10 Miroooo Gift Voucher.</span>
-                      </li>
-                      <li style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span style={{ color: '#ffffff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', flexShrink: 0, background: 'rgba(255, 255, 255, 0.08)', borderRadius: '50%', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
-                          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-                        </span>
-                        <span><strong>320ml High-Capacity Reservoir</strong> with IPX7 100% submersible waterproof rating.</span>
-                      </li>
-                    </>
-                  ) : (
-                    <>
-                      <li style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span style={{ color: '#ffffff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', flexShrink: 0, background: 'rgba(255, 255, 255, 0.08)', borderRadius: '50%', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
-                          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"></path><line x1="16" y1="8" x2="2" y2="22"></line><line x1="17.5" y1="15" x2="9" y2="15"></line></svg>
-                        </span>
-                        <span>{isX2 ? <><strong>Ultra Lightweight</strong> ergonomic aerospace-grade aluminium body.</> : <><strong>Ultra Lightweight</strong> at only 51g for effortless daily handling.</>}</span>
-                      </li>
-                      <li style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span style={{ color: '#ffffff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', flexShrink: 0, background: 'rgba(255, 255, 255, 0.08)', borderRadius: '50%', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
-                          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="16" height="10" rx="2" ry="2"></rect><line x1="22" y1="11" x2="22" y2="13"></line><polyline points="11 9 9 12 12 12 10 15"></polyline></svg>
-                        </span>
-                        <span>Brushes up to <strong>{isX2 ? '90 days' : '60 days'}</strong> on a single charge.</span>
-                      </li>
-                      <li style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span style={{ color: '#ffffff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', flexShrink: 0, background: 'rgba(255, 255, 255, 0.08)', borderRadius: '50%', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
-                          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="7" width="18" height="14" rx="2"></rect><path d="M8 7V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3"></path><line x1="3" y1="13" x2="21" y2="13"></line></svg>
-                        </span>
-                        <span>{isX2 ? <>Includes <strong>free luxury travel case</strong>.</> : <>Includes free luxury <strong>Travel Case</strong>.</>}</span>
-                      </li>
-                      <li style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span style={{ color: '#ffffff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', flexShrink: 0, background: 'rgba(255, 255, 255, 0.08)', borderRadius: '50%', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
-                          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 10v4"></path><path d="M6 7v10"></path><path d="M10 4v16"></path><path d="M14 7v10"></path><path d="M18 10v4"></path><path d="M22 12v0"></path></svg>
-                        </span>
-                        <span><strong>Whisper Quiet</strong> acoustic motor operating below {isX2 ? '45' : '50'} dB.</span>
-                      </li>
-                    </>
-                  )}
-                </ul>
+                    ))}
+                  </ul>
+                )}
               </div>
 
               {/* Standalone Color Selector */}
               <div className="standalone-color-selector my-4" style={{ margin: '20px 0 16px 0' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px', fontSize: '14px' }}>
                   <span style={{ color: 'rgba(255, 255, 255, 0.6)', fontWeight: 500 }}>Color:</span>
-                  <span id="standalone-color-name" style={{ color: '#ffffff', fontWeight: 700 }}>{selectedColor}</span>
+                  <span id="standalone-color-name" style={{ color: '#ffffff', fontWeight: 700 }}>{selectedColor}{isSoldOut && ' (Sold out)'}</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }} id="standalone-swatches-group">
                   {(isWaterFlosser ? ['Black', 'White'] : ['Silver', 'Pink', 'Grey']).map((col) => (
@@ -1230,8 +1360,8 @@ export function ProductHero({
                       className={`standalone-swatch-btn swatch-${col.toLowerCase()} ${selectedColor === col ? 'is-active' : ''}`}
                       data-color={col}
                       onClick={() => handleSelectStandaloneColor(col)}
-                      title={col}
-                      aria-label={col}
+                      title={`${col}${product.variants.find(v => v.color === col)?.available === false ? ' (Sold out)' : ''}`}
+                      aria-label={`${col}${product.variants.find(v => v.color === col)?.available === false ? ' (Sold out)' : ''}`}
                       style={
                         col === 'Black'
                           ? { background: '#111111', border: selectedColor === 'Black' ? '2px solid #ffffff' : '1px solid #444444' }
@@ -1244,152 +1374,120 @@ export function ProductHero({
                 </div>
               </div>
 
-              {/* Quantity Selector Bar and Heads Addon for Simple Buybox (X1 only; X2 has standalone color + direct CTA on Whop) */}
-              {isSimpleBuybox && !isX2 && (
-                <>
-                  <div className="quantity-selector-container my-4" style={{ margin: '18px 0 16px 0' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', fontSize: '14px' }}>
-                      <span style={{ color: 'rgba(255, 255, 255, 0.6)', fontWeight: 500 }}>Quantity:</span>
-                    </div>
-                    <div
-                      className="inline-flex items-center"
+              {/* Quantity Selector Bar for Simple Buybox */}
+              {isSimpleBuybox && !isPrimaryX2 && (
+                <div className="quantity-selector-container my-4" style={{ margin: '18px 0 16px 0' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', fontSize: '14px' }}>
+                    <span style={{ color: 'rgba(255, 255, 255, 0.6)', fontWeight: 500 }}>Quantity:</span>
+                  </div>
+                  <div
+                    className="inline-flex items-center"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      background: 'rgba(255, 255, 255, 0.06)',
+                      border: '1px solid rgba(255, 255, 255, 0.18)',
+                      borderRadius: '9999px',
+                      padding: '4px 6px',
+                      gap: '8px',
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
+                      disabled={quantity <= 1}
+                      aria-label="Decrease quantity"
                       style={{
+                        width: '32px',
+                        height: '32px',
+                        borderRadius: '50%',
                         display: 'inline-flex',
                         alignItems: 'center',
-                        background: 'rgba(255, 255, 255, 0.06)',
-                        border: '1px solid rgba(255, 255, 255, 0.18)',
-                        borderRadius: '9999px',
-                        padding: '4px 6px',
-                        gap: '8px',
+                        justifyContent: 'center',
+                        background: 'rgba(255, 255, 255, 0.1)',
+                        color: '#ffffff',
+                        border: 'none',
+                        cursor: quantity <= 1 ? 'not-allowed' : 'pointer',
+                        opacity: quantity <= 1 ? 0.4 : 1,
+                        transition: 'all 0.15s ease',
                       }}
                     >
-                      <button
-                        type="button"
-                        onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
-                        disabled={quantity <= 1}
-                        aria-label="Decrease quantity"
-                        style={{
-                          width: '32px',
-                          height: '32px',
-                          borderRadius: '50%',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          background: 'rgba(255, 255, 255, 0.1)',
-                          color: '#ffffff',
-                          border: 'none',
-                          cursor: quantity <= 1 ? 'not-allowed' : 'pointer',
-                          opacity: quantity <= 1 ? 0.4 : 1,
-                          transition: 'all 0.15s ease',
-                        }}
-                      >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                          <line x1="5" y1="12" x2="19" y2="12"></line>
-                        </svg>
-                      </button>
-                      <span
-                        style={{
-                          minWidth: '32px',
-                          textAlign: 'center',
-                          fontWeight: 700,
-                          fontSize: '15px',
-                          color: '#ffffff',
-                          userSelect: 'none',
-                        }}
-                        aria-live="polite"
-                        aria-atomic="true"
-                      >
-                        {quantity}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setQuantity((prev) => prev + 1)}
-                        aria-label="Increase quantity"
-                        style={{
-                          width: '32px',
-                          height: '32px',
-                          borderRadius: '50%',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          background: 'rgba(255, 255, 255, 0.1)',
-                          color: '#ffffff',
-                          border: 'none',
-                          cursor: 'pointer',
-                          transition: 'all 0.15s ease',
-                        }}
-                      >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                          <line x1="12" y1="5" x2="12" y2="19"></line>
-                          <line x1="5" y1="12" x2="19" y2="12"></line>
-                        </svg>
-                      </button>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                      </svg>
+                    </button>
+                    <span
+                      style={{
+                        minWidth: '32px',
+                        textAlign: 'center',
+                        fontWeight: 700,
+                        fontSize: '15px',
+                        color: '#ffffff',
+                        userSelect: 'none',
+                      }}
+                      aria-live="polite"
+                      aria-atomic="true"
+                    >
+                      {quantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((prev) => prev + 1)}
+                      aria-label="Increase quantity"
+                      style={{
+                        width: '32px',
+                        height: '32px',
+                        borderRadius: '50%',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        background: 'rgba(255, 255, 255, 0.1)',
+                        color: '#ffffff',
+                        border: 'none',
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease',
+                      }}
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {showHeadsAddon && (
+                <div className="simple-heads-bundle-card" id="simple-heads-bundle-addon">
+                  <label className="simple-heads-bundle-selection">
+                    <input
+                      className="simple-heads-bundle-checkbox"
+                      type="checkbox"
+                      checked={simpleHeadsChecked}
+                      onChange={(event) => setSimpleHeadsChecked(event.target.checked)}
+                      aria-label={`Add Miroooo ${headsProduct.model}`}
+                    />
+                    <span className="simple-heads-bundle-check" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    </span>
+                    <img className="simple-heads-bundle-image" src={headsProduct.variants[0].image} alt="" width="68" height="68" />
+                    <span className="simple-heads-bundle-copy">
+                      <strong>Miroooo {headsProduct.model} ({simpleHeadsQuantity} {simpleHeadsQuantity === 1 ? 'Set' : 'Sets'})</strong>
+                      <span>{simpleHeadsQuantity * 2}x DuPont precision replacement heads</span>
+                    </span>
+                  </label>
+                  <div className="simple-heads-bundle-price">
+                    <strong>+{formatPriceAmount(headsUnitPrice(simpleHeadsQuantity) * simpleHeadsQuantity)}</strong>
+                    <span className="simple-heads-bundle-saving"><del>{formatPriceAmount(headsComparePrice() * simpleHeadsQuantity)}</del> {headsDiscountPercent()}% off</span>
+                    <div className="simple-heads-bundle-stepper" role="group" aria-label="Number of extra head sets">
+                      <button type="button" aria-label="Decrease extra head sets" disabled={simpleHeadsQuantity <= 1} onClick={() => changeHeadsQuantity(-1)}>−</button>
+                      <output aria-live="polite">{simpleHeadsQuantity}</output>
+                      <button type="button" aria-label="Increase extra head sets" disabled={simpleHeadsQuantity >= maxHeadsQuantity} onClick={() => changeHeadsQuantity(1)}>+</button>
                     </div>
                   </div>
-
-                  {/* Horizontal Heads Bundle Addon Container matching Whop */}
-                  {!isWaterFlosser && (
-                    <div className="simple-heads-bundle-card" id="simple-heads-bundle-addon">
-                      <label className="simple-heads-bundle-selection">
-                        <input
-                          className="simple-heads-bundle-checkbox"
-                          type="checkbox"
-                          aria-label="Add Miroooo X1 Heads"
-                          checked={simpleHeadsChecked}
-                          onChange={(e) => setSimpleHeadsChecked(e.target.checked)}
-                        />
-                        <span className="simple-heads-bundle-check" aria-hidden="true">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="20 6 9 17 4 12"></polyline>
-                          </svg>
-                        </span>
-                        <img
-                          className="simple-heads-bundle-image"
-                          src="/assets_ref/x/gallery/miroooo-x1-replacement-brush-heads-beside-retail-carton.webp"
-                          alt=""
-                          width={68}
-                          height={68}
-                        />
-                        <span className="simple-heads-bundle-copy">
-                          <strong>Miroooo X1 Heads ({simpleHeadsSets} Set{simpleHeadsSets > 1 ? 's' : ''})</strong>
-                          <span>{simpleHeadsSets * 2}x DuPont precision replacement heads</span>
-                        </span>
-                      </label>
-                      <div className="simple-heads-bundle-price">
-                        <strong>+${10 * simpleHeadsSets}</strong>
-                        <span className="simple-heads-bundle-saving">
-                          <del>${12 * simpleHeadsSets}</del> 17% off
-                        </span>
-                        <div className="simple-heads-bundle-stepper" role="group" aria-label="Number of extra head sets">
-                          <button
-                            type="button"
-                            aria-label="Decrease extra head sets"
-                            disabled={simpleHeadsSets <= 1}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              setSimpleHeadsSets((prev) => Math.max(1, prev - 1));
-                            }}
-                          >
-                            −
-                          </button>
-                          <output aria-live="polite">{simpleHeadsSets}</output>
-                          <button
-                            type="button"
-                            aria-label="Increase extra head sets"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              setSimpleHeadsSets((prev) => prev + 1);
-                            }}
-                          >
-                            +
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </>
+                </div>
               )}
 
               {!isSimpleBuybox && (
@@ -1423,14 +1521,14 @@ export function ProductHero({
                       <div className="text-right" style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', justifyContent: 'flex-start', flexShrink: 0 }}>
                         <div className="flex items-baseline gap-1.5 justify-end" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'flex-end', gap: '6px' }}>
                           <span className="font-bold text-base sm:text-lg" id="tier-single-price" style={{ fontWeight: 700, fontSize: '1.1rem', color: '#111111' }}>
-                            {isWaterFlosser ? '$69' : formatUSD(singlePrice)}
+                            {formatPriceAmount(singlePrice)}
                           </span>
                           <span className="text-xs sm:text-sm price-compare-strike" id="tier-single-compare-price" style={{ fontSize: 12, color: '#777777' }}>
-                            {isWaterFlosser ? '$139' : formatUSD(singleCompare)}
+                            {formatPriceAmount(singleCompare)}
                           </span>
                         </div>
                         <span className="tier-badge-pill mt-0.5" style={{ background: 'rgba(0, 0, 0, 0.08)', color: '#111111', fontSize: '10.5px', fontWeight: 800, padding: '2px 8px', borderRadius: '9999px', display: 'inline-block' }}>
-                          {savingPercent(singlePrice, singleCompare)}% OFF
+                          {singleDiscountBadge}
                         </span>
                       </div>
                     </div>
@@ -1446,8 +1544,8 @@ export function ProductHero({
                             key={col}
                             type="button"
                             className={`color-swatch-btn swatch-${col.toLowerCase()} ${singleColor === col ? 'is-active' : ''}`}
-                            title={col}
-                            aria-label={col}
+                            title={`${col}${product.variants.find(v => v.color === col)?.available === false ? ' (Sold out)' : ''}`}
+                            aria-label={`${col}${product.variants.find(v => v.color === col)?.available === false ? ' (Sold out)' : ''}`}
                             onClick={(e) => {
                               e.stopPropagation();
                               handleSelectStandaloneColor(col);
@@ -1489,7 +1587,7 @@ export function ProductHero({
                         <span className="tier-gift-strip-title">+ 2 Brush Heads</span>
                       </div>
                       <div className="tier-gift-strip-right">
-                        <span className="tier-addon-price-tag" id="tier-single-heads-price">+{formatUSD(headsPrice)}</span>
+                        <span className="tier-addon-price-tag" id="tier-single-heads-price">{'+' + formatPriceAmount(headsUnitPrice(1))}</span>
                       </div>
                     </div>
                   )}
@@ -1517,22 +1615,22 @@ export function ProductHero({
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="font-normal text-[13px] sm:text-[15px] leading-[1.6] uppercase tracking-tight" style={{ color: '#111111' }}>Buy 2</span>
-                          <span className="tier-badge-pill" id="tier-bundle-2-discount-badge" style={{ background: 'rgba(0, 0, 0, 0.08)', color: '#111111' }}>{formatUSD(singlePrice * 2 - bundle2Price)} OFF</span>
+                          <span className="tier-badge-pill" id="tier-bundle-2-discount-badge" style={{ background: 'rgba(0, 0, 0, 0.08)', color: '#111111' }}>{formatPriceAmount(10) + ' OFF'}</span>
                         </div>
                         <p className="text-xs sm:text-sm mt-0.5" style={{ color: '#555555', lineHeight: 1.4 }}>Includes 2 {product.name} sets</p>
                       </div>
                       <div className="text-right" style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', justifyContent: 'flex-start', flexShrink: 0, marginTop: '14px' }}>
                         <div className="flex items-baseline gap-1.5 justify-end" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'flex-end', gap: '6px' }}>
                           <span className="font-bold text-base sm:text-lg" id="tier-bundle-2-price" style={{ fontWeight: 700, fontSize: '1.1rem', color: '#111111' }}>
-                            {formatUSD(bundle2Price)}
+                            {formatPriceAmount(bundle2Price)}
                           </span>
                           <span className="text-xs sm:text-sm price-compare-strike" id="tier-bundle-2-compare-price" style={{ fontSize: 12, color: '#777777' }}>
-                            {formatUSD(bundle2Compare)}
+                            {formatPriceAmount(bundle2Compare)}
                           </span>
                         </div>
                         <div className="flex items-baseline gap-1 mt-0.5 justify-end" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'flex-end', gap: '4px' }}>
                           <span className="font-bold text-xs sm:text-sm" id="tier-bundle-2-each-price" style={{ color: '#111111', fontWeight: 700, fontSize: '11.5px' }}>
-                            ({formatUSD(bundle2Price / 2)} each)
+                            ({formatPriceAmount(Math.round(bundle2Price / 2))} each)
                           </span>
                         </div>
                       </div>
@@ -1550,8 +1648,8 @@ export function ProductHero({
                             key={col}
                             type="button"
                             className={`color-swatch-btn swatch-${col.toLowerCase()} ${bundle2Colors[0] === col ? 'is-active' : ''}`}
-                            title={col}
-                            aria-label={col}
+                            title={`${col}${product.variants.find(v => v.color === col)?.available === false ? ' (Sold out)' : ''}`}
+                            aria-label={`${col}${product.variants.find(v => v.color === col)?.available === false ? ' (Sold out)' : ''}`}
                             onClick={(e) => {
                               e.stopPropagation();
                               setBundle2Colors([col, bundle2Colors[1]]);
@@ -1569,8 +1667,8 @@ export function ProductHero({
                             key={col}
                             type="button"
                             className={`color-swatch-btn swatch-${col.toLowerCase()} ${bundle2Colors[1] === col ? 'is-active' : ''}`}
-                            title={col}
-                            aria-label={col}
+                            title={`${col}${product.variants.find(v => v.color === col)?.available === false ? ' (Sold out)' : ''}`}
+                            aria-label={`${col}${product.variants.find(v => v.color === col)?.available === false ? ' (Sold out)' : ''}`}
                             onClick={(e) => {
                               e.stopPropagation();
                               setBundle2Colors([bundle2Colors[0], col]);
@@ -1597,7 +1695,7 @@ export function ProductHero({
                         <span className="tier-gift-strip-title">{isX2 ? '+ 4 Brush Heads (2 Sets)' : '+ 2 Brush Heads'}</span>
                       </div>
                       <div className="tier-gift-strip-right">
-                        <span className="tier-gift-original-price" id="tier-bundle-2-gift-price">{formatUSD(isX2 ? headsPrice * 2 : headsPrice)}</span>
+                        <span className="tier-gift-original-price" id="tier-bundle-2-gift-price">{formatPriceAmount(headsUnitPrice(1) * (isX2 ? 2 : 1))}</span>
                         <span className="tier-gift-free-badge">FREE</span>
                       </div>
                     </a>
@@ -1621,22 +1719,22 @@ export function ProductHero({
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="font-normal text-[13px] sm:text-[15px] leading-[1.6] uppercase tracking-tight" style={{ color: '#111111' }}>Buy 3</span>
-                          <span className="tier-badge-pill" id="tier-bundle-3-discount-badge" style={{ background: 'rgba(0, 0, 0, 0.08)', color: '#111111' }}>{formatUSD(singlePrice * 3 - bundle3Price)} OFF</span>
+                          <span className="tier-badge-pill" id="tier-bundle-3-discount-badge" style={{ background: 'rgba(0, 0, 0, 0.08)', color: '#111111' }}>{formatPriceAmount(30) + ' OFF'}</span>
                         </div>
                         <p className="text-xs sm:text-sm mt-0.5" style={{ color: '#555555', lineHeight: 1.4 }}>Includes 3 {product.name} sets</p>
                       </div>
                       <div className="text-right" style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', justifyContent: 'flex-start', flexShrink: 0 }}>
                         <div className="flex items-baseline gap-1.5 justify-end" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'flex-end', gap: '6px' }}>
                           <span className="font-bold text-base sm:text-lg" id="tier-bundle-3-price" style={{ fontWeight: 700, fontSize: '1.1rem', color: '#111111' }}>
-                            {formatUSD(bundle3Price)}
+                            {formatPriceAmount(bundle3Price)}
                           </span>
                           <span className="text-xs sm:text-sm price-compare-strike" id="tier-bundle-3-compare-price" style={{ fontSize: 12, color: '#777777' }}>
-                            {formatUSD(bundle3Compare)}
+                            {formatPriceAmount(bundle3Compare)}
                           </span>
                         </div>
                         <div className="flex items-baseline gap-1 mt-0.5 justify-end" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'flex-end', gap: '4px' }}>
                           <span className="font-bold text-xs sm:text-sm" id="tier-bundle-3-each-price" style={{ color: '#111111', fontWeight: 700, fontSize: '11.5px' }}>
-                            ({formatUSD(bundle3Price / 3)} each)
+                            ({formatPriceAmount(Math.round(bundle3Price / 3))} each)
                           </span>
                         </div>
                       </div>
@@ -1654,8 +1752,8 @@ export function ProductHero({
                             key={col}
                             type="button"
                             className={`color-swatch-btn swatch-${col.toLowerCase()} ${bundle3Colors[0] === col ? 'is-active' : ''}`}
-                            title={col}
-                            aria-label={col}
+                            title={`${col}${product.variants.find(v => v.color === col)?.available === false ? ' (Sold out)' : ''}`}
+                            aria-label={`${col}${product.variants.find(v => v.color === col)?.available === false ? ' (Sold out)' : ''}`}
                             onClick={(e) => {
                               e.stopPropagation();
                               setBundle3Colors([col, bundle3Colors[1], bundle3Colors[2]]);
@@ -1673,8 +1771,8 @@ export function ProductHero({
                             key={col}
                             type="button"
                             className={`color-swatch-btn swatch-${col.toLowerCase()} ${bundle3Colors[1] === col ? 'is-active' : ''}`}
-                            title={col}
-                            aria-label={col}
+                            title={`${col}${product.variants.find(v => v.color === col)?.available === false ? ' (Sold out)' : ''}`}
+                            aria-label={`${col}${product.variants.find(v => v.color === col)?.available === false ? ' (Sold out)' : ''}`}
                             onClick={(e) => {
                               e.stopPropagation();
                               setBundle3Colors([bundle3Colors[0], col, bundle3Colors[2]]);
@@ -1692,8 +1790,8 @@ export function ProductHero({
                             key={col}
                             type="button"
                             className={`color-swatch-btn swatch-${col.toLowerCase()} ${bundle3Colors[2] === col ? 'is-active' : ''}`}
-                            title={col}
-                            aria-label={col}
+                            title={`${col}${product.variants.find(v => v.color === col)?.available === false ? ' (Sold out)' : ''}`}
+                            aria-label={`${col}${product.variants.find(v => v.color === col)?.available === false ? ' (Sold out)' : ''}`}
                             onClick={(e) => {
                               e.stopPropagation();
                               setBundle3Colors([bundle3Colors[0], bundle3Colors[1], col]);
@@ -1720,17 +1818,17 @@ export function ProductHero({
                         <span className="tier-gift-strip-title">{isX2 ? '+ 6 Brush Heads (3 Sets)' : '+ 4 Brush Heads (2 Sets)'}</span>
                       </div>
                       <div className="tier-gift-strip-right">
-                        <span className="tier-gift-original-price" id="tier-bundle-3-gift-price">{formatUSD(isX2 ? headsPrice * 3 : headsPrice * 2)}</span>
+                        <span className="tier-gift-original-price" id="tier-bundle-3-gift-price">{formatPriceAmount(headsUnitPrice(1) * (isX2 ? 3 : 2))}</span>
                         <span className="tier-gift-free-badge">FREE</span>
                       </div>
                     </a>
                   )}
                 </div>
               </div>
-            </>
-          )}
+              </>
+              )}
 
-              {/* Delivery Countdown Timer Box */}
+              {/* US Delivery Notice Box */}
               <div
                 className="delivery-timer-box rounded-xl p-3.5 my-4 flex items-center gap-3 text-sm"
                 style={{ background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.1)', color: 'rgba(255, 255, 255, 0.85)', margin: '16px 0', position: 'relative' }}
@@ -1745,7 +1843,7 @@ export function ProductHero({
                   </svg>
                 </div>
                 <div className="flex-1 text-xs sm:text-sm leading-snug" style={{ fontSize: '13px', lineHeight: 1.4 }}>
-                  Order within <strong className="font-mono font-bold" id="bundle-countdown-timer" style={{ color: '#ffffff', fontWeight: 700, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace' }}>{deliveryCountdown}</strong> to get as fast as <strong className="font-bold" id="bundle-delivery-date" style={{ color: '#ffffff', fontWeight: 700 }}>{deliveryDateStr}</strong>
+                  Orders are processed in 1–3 business days. Tracking is provided after dispatch.
                 </div>
 
                 {/* Tooltip / Question Mark Button */}
@@ -1761,13 +1859,14 @@ export function ProductHero({
                   ref={heroCtaRef}
                   type="button"
                   id="hero-cta"
-                  className="button button--primary"
+                  className="button button--primary miroooo-buy-sheen"
                   style={{ width: '100%', fontSize: '1.05rem' }}
                   onClick={handleAddToCart}
+                  disabled={isSoldOut}
                 >
                   <span className="btn-fill" data-fill></span>
                   <span className="btn-text" id="main-cta-text">
-                    {addToCartLabel}
+                    {isSoldOut ? 'Sold Out' : addToCartLabel}
                   </span>
                 </button>
               </div>
@@ -1783,7 +1882,7 @@ export function ProductHero({
                 </div>
                 <div className="flex flex-col items-center gap-1.5" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
                   <svg style={{ width: '24px', height: '24px', color: '#ffffff' }} viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" /><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" /></svg>
-                  <span className="text-[11px] font-bold uppercase tracking-tight leading-tight" style={{ color: 'rgba(255, 255, 255, 0.85)' }}>51g Ultra<br />Light Weight</span>
+                  <span className="text-[11px] font-bold uppercase tracking-tight leading-tight" style={{ color: 'rgba(255, 255, 255, 0.85)' }}>{isWaterFlosser ? <>138 PSI<br />Deep Power</> : <>51g Ultra<br />Light Weight</>}</span>
                 </div>
                 <div className="flex flex-col items-center gap-1.5" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
                   <svg style={{ width: '24px', height: '24px', color: '#ffffff' }} viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="1.7"><rect x="1" y="3" width="15" height="13" rx="1" /><polygon points="16 8 20 8 23 11 23 16 16 16 8" /><circle cx="5.5" cy="18.5" r="2.5" /><circle cx="18.5" cy="18.5" r="2.5" /></svg>
@@ -1791,9 +1890,9 @@ export function ProductHero({
                 </div>
               </div>
 
-              <FreeBrushHeadsGift model={isX2 ? 'X2' : isWaterFlosser ? 'WaterFlosser' : 'X1'} currency="$" onlyGiftCard={isWaterFlosser} />
+              <FreeBrushHeadsGift model={isX2 ? 'X2' : isWaterFlosser ? 'WaterFlosser' : 'X1'} currency="$" onlyGiftCard={isWaterFlosser} highlightHeading={isPrimaryX2} />
 
-              <ProductAccordions model={isX2 ? 'x2' : 'x1'} />
+              <ProductAccordions model={isWaterFlosser ? 'flosser' : (isX2 ? 'x2' : 'x1')} />
             </div>
           </div>
 
@@ -1807,9 +1906,9 @@ export function ProductHero({
                       <div className="miroooo-sticky-img-thumb" style={{ zIndex: 1 }}>
                         <img src={getColorThumbnail(selectedColor)} alt={`${product.name} - ${selectedColor}`} width="50" height="50" decoding="async" />
                       </div>
-                      {!isX2 && simpleHeadsChecked && (
+                      {includeSimpleHeads && (
                         <div className="miroooo-sticky-img-thumb" style={{ zIndex: 2 }}>
-                          <img src="/assets_ref/x/gallery/miroooo-x1-replacement-brush-heads-beside-retail-carton.webp" alt={`${product.name} Heads`} width="50" height="50" decoding="async" />
+                          <img src={headsProduct.variants[0].image} alt="" width="50" height="50" decoding="async" />
                         </div>
                       )}
                     </>
@@ -1821,7 +1920,7 @@ export function ProductHero({
                         </div>
                       ))}
                       {selectedTier === 'single' && buy1HeadsChecked && (
-                        <div className="miroooo-sticky-img-thumb" style={{ zIndex: 2 }}>
+                        <div className="miroooo-sticky-img-thumb" style={{ zIndex: 4 }}>
                           <img src={isX2 ? '/assets_ref/x2/heads/B1.webp' : '/assets_ref/x/gallery/miroooo-x1-replacement-brush-heads-beside-retail-carton.webp'} alt={`${product.name} Heads`} width="50" height="50" decoding="async" />
                         </div>
                       )}
@@ -1831,7 +1930,7 @@ export function ProductHero({
                 <div className="miroooo-sticky-info">
                   <p className="miroooo-sticky-title" id="sticky-bar-title">
                     {isSimpleBuybox
-                      ? (isX2 ? `${product.name} - ${selectedColor}` : `${product.name} - ${selectedColor}${simpleHeadsChecked ? ' + Heads' : ''}`)
+                      ? `${product.name} - ${selectedColor}${includeSimpleHeads ? ' + Heads' : ''}`
                       : selectedTier === 'single'
                       ? `${product.name} - ${singleColor}${buy1HeadsChecked ? ' + Heads' : ''}`
                       : selectedTier === 'bundle-2'
@@ -1840,21 +1939,15 @@ export function ProductHero({
                   </p>
                   <p className="miroooo-sticky-sub" id="sticky-bar-subtitle">
                     {isSimpleBuybox ? (
-                      isX2 ? (
+                      <>
+                        {!isPrimaryX2 && <span style={{ marginRight: '8px', color: 'rgba(255, 255, 255, 0.7)' }}>Qty: {quantity}</span>}
                         <span id="sticky-bar-price" style={{ fontWeight: 700, color: '#ffffff' }}>
-                          {formatUSD(singlePrice)}
+                          {formatPriceAmount(currentPrice)}
                         </span>
-                      ) : (
-                        <>
-                          <span style={{ marginRight: '8px', color: 'rgba(255, 255, 255, 0.7)' }}>Qty: {quantity}</span>
-                          <span id="sticky-bar-price" style={{ fontWeight: 700, color: '#ffffff' }}>
-                            {formatUSD(currentPrice)}
-                          </span>
-                        </>
-                      )
+                      </>
                     ) : (
                       <span id="sticky-bar-price" style={{ fontWeight: 700, color: '#ffffff' }}>
-                        {formatUSD(currentPrice)}
+                        {formatPriceAmount(currentPrice)}
                       </span>
                     )}
                   </p>
@@ -1866,12 +1959,13 @@ export function ProductHero({
                 className="button button--primary miroooo-sticky-btn"
                 aria-label="Add to cart"
                 onClick={handleAddToCart}
+                disabled={isSoldOut}
               >
                 <span className="btn-fill" data-fill></span>
                 <span className="btn-text">
                   <AnimatedIcon kind="cart" className="miroooo-lottie-cart" />
                   <span id="sticky-bar-cta-text">
-                    {addToCartLabel}
+                    {isSoldOut ? 'Sold Out' : addToCartLabel}
                   </span>
                 </span>
               </button>

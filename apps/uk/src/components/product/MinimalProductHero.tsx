@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Product } from '@/data/products';
 import { useCart } from '@/context/CartContext';
-import { formatGBP } from '@/lib/cart';
 import {
   Check,
   ShieldCheck,
@@ -22,6 +21,15 @@ interface MinimalProductHeroProps {
   product: Product;
 }
 
+function formatUSPrice(amount: number): string {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(Number(amount) || 0);
+}
+
 export function MinimalProductHero({ product }: MinimalProductHeroProps) {
   const { addItem, openCart } = useCart();
   const [quantity, setQuantity] = useState(1);
@@ -30,9 +38,9 @@ export function MinimalProductHero({ product }: MinimalProductHeroProps) {
 
   const isGiftCard = product.handle === 'miroooo-gift-card';
 
-  const unitPrice = product.price || (isGiftCard ? 10 : 3);
+  const unitPrice = isGiftCard ? 10 : 3;
   const totalPrice = unitPrice * quantity;
-  const formattedTotalPrice = formatGBP(totalPrice);
+  const formattedTotalPrice = formatUSPrice(totalPrice);
 
   const imageSrc =
     product.galleryImages?.[0]?.src ||
@@ -40,11 +48,9 @@ export function MinimalProductHero({ product }: MinimalProductHeroProps) {
       ? '/assets_ref/gifts/miroooo-x2-silver-digital-gift-card.webp'
       : '/assets_ref/gifts/miroooo-package-protection-transit-guarantee.webp');
 
-  const imageAlt =
-    product.galleryImages?.[0]?.alt ||
-    (isGiftCard
-      ? 'Miroooo official digital gift card £10 voucher'
-      : 'Miroooo official transit guarantee package protection');
+  const imageAlt = isGiftCard
+    ? 'Miroooo official digital gift card $10 voucher'
+    : 'Miroooo official transit guarantee package protection';
 
   const eyebrow = isGiftCard ? 'OFFICIAL DIGITAL VOUCHER' : 'OFFICIAL TRANSIT GUARANTEE';
 
@@ -65,7 +71,7 @@ export function MinimalProductHero({ product }: MinimalProductHeroProps) {
         {
           title: 'Voucher Specifications & Terms',
           content:
-            'The Miroooo Digital Gift Card is issued electronically as a secure 16-digit voucher. It holds a cash value of £10 and expires in 3 months. It can be redeemed individually or combined with promotional offers across the official Miroooo online store.',
+            'The Miroooo Digital Gift Card is issued electronically as a secure 16-digit voucher. It holds a cash value of $10 and expires in 3 months. It can be redeemed individually or combined with promotional offers across the official Miroooo online store.',
         },
         {
           title: 'How Redemption Works',
@@ -95,6 +101,10 @@ export function MinimalProductHero({ product }: MinimalProductHeroProps) {
             'Official transit guarantee underwritten directly by Miroooo. Enjoy total peace of mind for your high-performance sonic oral care investment.',
         },
       ];
+
+  const description = isGiftCard
+    ? 'Official Miroooo digital voucher delivered instantly via email. Expires in 3 months and valid across all Miroooo electric toothbrushes, replacement brush heads, and oral accessories.'
+    : 'Complete transit damage, loss, and theft guarantee for your Miroooo order with expedited zero-cost unit replacement.';
 
   const handleAddToCart = () => {
     setIsAdding(true);
@@ -182,7 +192,7 @@ export function MinimalProductHero({ product }: MinimalProductHeroProps) {
             {/* Single Direct Price (NO compare-at, NO discount badge) */}
             <div className="flex items-baseline gap-3 py-3 border-y border-white/10 mb-5">
               <span className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-                {product.formattedPrice || (isGiftCard ? '£10' : '£3')}
+                {formatUSPrice(unitPrice)}
               </span>
               <span className="text-xs text-white/50 uppercase tracking-wider font-medium">
                 Single Price · No Hidden Fees
@@ -191,7 +201,7 @@ export function MinimalProductHero({ product }: MinimalProductHeroProps) {
 
             {/* Description */}
             <p className="text-sm sm:text-base text-white/80 leading-relaxed mb-6">
-              {product.description}
+              {description}
             </p>
 
             {/* Feature Highlights */}

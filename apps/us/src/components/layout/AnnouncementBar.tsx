@@ -46,7 +46,8 @@ interface AnnouncementBarProps {
   isHalloween?: boolean;
 }
 
-export function AnnouncementBar({ isHalloween: _isHalloween }: AnnouncementBarProps = {}) {
+export function AnnouncementBar({ isHalloween }: AnnouncementBarProps = {}) {
+  void isHalloween;
   const timer = useUSMidnightCountdown();
 
   const flameIcon = (
@@ -62,14 +63,11 @@ export function AnnouncementBar({ isHalloween: _isHalloween }: AnnouncementBarPr
           <span className="miroooo-dot-ping" style={{ position: 'absolute', display: 'inline-flex', width: '100%', height: '100%', borderRadius: '50%', background: '#111111', opacity: 0.75 }} />
           <span style={{ position: 'relative', display: 'inline-flex', width: '8px', height: '8px', borderRadius: '50%', background: '#111111' }} />
         </span>
-        BLACK FRIDAY EARLY ACCESS
+        CHRISTMAS SALE IS LIVE
       </span>
       <span style={{ color: 'rgba(0, 0, 0, 0.25)' }}>|</span>
       <span style={{ color: '#111111', fontWeight: 500 }}>
-        Save 50% + Extra 10% Off on Brush with code{' '}
-        <span style={{ fontFamily: 'monospace', fontWeight: 700, color: '#111111', background: 'rgba(0, 0, 0, 0.06)', padding: '2px 6px', borderRadius: '4px', border: '1px solid rgba(0, 0, 0, 0.2)' }}>
-          BLACKFRIDAY10
-        </span>
+        SAVE UP TO 50% OFF
       </span>
       <span style={{ color: 'rgba(0, 0, 0, 0.25)' }}>|</span>
       <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontFamily: 'monospace', fontWeight: 600, color: '#111111' }}>
@@ -79,7 +77,7 @@ export function AnnouncementBar({ isHalloween: _isHalloween }: AnnouncementBarPr
       <span style={{ color: 'rgba(0, 0, 0, 0.25)' }}>·</span>
       <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#111111' }}>
         {flameIcon}
-        <span style={{ fontWeight: 600 }}>88% US Batch Claimed</span>
+        <span style={{ fontWeight: 600 }}>US launch</span>
       </div>
       <span style={{ color: 'rgba(0, 0, 0, 0.3)', margin: '0 4px' }}>✦</span>
     </div>
@@ -120,6 +118,23 @@ export function AnnouncementBar({ isHalloween: _isHalloween }: AnnouncementBarPr
           gap: 2rem;
           animation: miroooo-marquee-scroll 32s linear infinite;
         }
+        .miroooo-bar-desktop {
+          width: min(100% - 48px, 1400px);
+          margin-inline: auto;
+          padding: 6px 10px 6px 4px;
+        }
+        @media (max-width: 1023px) {
+          .miroooo-bar-desktop {
+            width: auto;
+            padding-inline: 0;
+          }
+          .miroooo-bar-desktop, .miroooo-bar-mobile {
+            margin-inline: 26px;
+          }
+          body:has(.product-page-root) :is(.miroooo-bar-desktop, .miroooo-bar-mobile) {
+            margin-inline: 12px 16px;
+          }
+        }
         @media (max-width: 767px) {
           .miroooo-bar-desktop { display: none !important; }
           .miroooo-bar-mobile { display: block !important; }
@@ -134,9 +149,6 @@ export function AnnouncementBar({ isHalloween: _isHalloween }: AnnouncementBarPr
       <div
         className="miroooo-bar-desktop"
         style={{
-          maxWidth: '1320px',
-          margin: '0 auto',
-          padding: '6px 16px',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: '16px',
@@ -144,21 +156,18 @@ export function AnnouncementBar({ isHalloween: _isHalloween }: AnnouncementBarPr
           boxSizing: 'border-box',
         }}
       >
-        {/* Left: Event & Code */}
+        {/* Left: Event & Offer */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <span style={{ position: 'relative', display: 'inline-flex', width: '8px', height: '8px' }}>
             <span className="miroooo-dot-ping" style={{ position: 'absolute', display: 'inline-flex', width: '100%', height: '100%', borderRadius: '50%', background: '#111111', opacity: 0.75 }} />
             <span style={{ position: 'relative', display: 'inline-flex', width: '8px', height: '8px', borderRadius: '50%', background: '#111111' }} />
           </span>
           <span style={{ fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', fontSize: '11px', color: '#111111' }}>
-            BLACK FRIDAY EARLY ACCESS
+            CHRISTMAS SALE IS LIVE
           </span>
           <span style={{ color: 'rgba(0, 0, 0, 0.25)' }}>|</span>
           <span style={{ color: '#111111', fontWeight: 500 }}>
-            Save 50% + Extra 10% Off on Brush with code{' '}
-            <span style={{ fontFamily: 'monospace', fontWeight: 700, color: '#111111', background: 'rgba(0, 0, 0, 0.06)', padding: '2px 6px', borderRadius: '4px', border: '1px solid rgba(0, 0, 0, 0.2)' }}>
-              BLACKFRIDAY10
-            </span>
+            SAVE UP TO 50% OFF
           </span>
         </div>
 
@@ -173,7 +182,7 @@ export function AnnouncementBar({ isHalloween: _isHalloween }: AnnouncementBarPr
           <span style={{ color: 'rgba(0, 0, 0, 0.25)' }}>·</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#111111' }}>
             {flameIcon}
-            <span style={{ fontWeight: 600 }}>88% US Batch Claimed</span>
+            <span style={{ fontWeight: 600 }}>US launch</span>
           </div>
         </div>
       </div>

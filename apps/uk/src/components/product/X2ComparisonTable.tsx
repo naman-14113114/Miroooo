@@ -1,5 +1,6 @@
 'use client';
 
+import { PRODUCTS } from '@/data/products';
 import React from 'react';
 
 export function X2ComparisonTable() {
@@ -554,8 +555,8 @@ export function X2ComparisonTable() {
                 <div className="x2-comp-cell x2-comp-cell--price">
                   <div className="x2-price-wrap">
                     <div className="x2-price-line">
-                      <span className="x2-price-old">£139</span>
-                      <span className="x2-price-val">£69</span>
+                      <span className="x2-price-old">{PRODUCTS['miroooo-x2'].formattedCompareAt}</span>
+                      <span className="x2-price-val">{PRODUCTS['miroooo-x2'].formattedPrice}</span>
                     </div>
                     <span className="x2-price-note">(for today only)</span>
                   </div>
@@ -580,7 +581,7 @@ export function X2ComparisonTable() {
                 <div className="x2-comp-cell">Aerospace Aluminium</div>
                 <div className="x2-comp-cell x2-comp-cell--price">
                   <div className="x2-price-wrap">
-                    <span className="x2-price-val-standard">£69</span>
+                    <span className="x2-price-val-standard">{PRODUCTS['miroooo-x'].formattedPrice}</span>
                   </div>
                 </div>
               </div>
@@ -708,13 +709,13 @@ export function X2ComparisonTable() {
                 <div className="x2-comp-m-values-row">
                   <div className="x2-comp-m-val-cell x2-comp-m-val-cell--x2">
                     <div>
-                      <div className="x2-comp-m-price-winner">£69</div>
-                      <span className="x2-comp-m-price-old">£139</span>
+                      <div className="x2-comp-m-price-winner">{PRODUCTS['miroooo-x2'].formattedPrice}</div>
+                      <span className="x2-comp-m-price-old">{PRODUCTS['miroooo-x2'].formattedCompareAt}</span>
                       <span style={{ fontSize: '0.58rem', color: '#15803d', fontWeight: 700, display: 'block', lineHeight: 1, marginTop: '1px' }}>(for today only)</span>
                     </div>
                   </div>
                   <div className="x2-comp-m-val-cell">
-                    <span className="x2-comp-m-price-standard">£69</span>
+                    <span className="x2-comp-m-price-standard">{PRODUCTS['miroooo-x'].formattedPrice}</span>
                   </div>
                 </div>
               </div>

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- The existing checkout endpoint accepts several legacy request shapes. */
 import { NextResponse } from "next/server";
 import { XPAGE_VARIANTS, detectBundlePayload } from "@miroooo/shared";
-import { calculateTotals, normalizeCartItems } from "@/lib/cart";
+import { calculateTotals, normalizeCartItems, VALID_PROMO_CODES } from "@/lib/cart";
 import { CheckoutQuoteError } from "@/lib/checkout-quote";
 import { prepareUSCheckout } from "@/lib/checkout";
 import { PRODUCTS } from "@/data/products";
@@ -12,8 +12,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "Content-Type",
 };
 
-const validDiscountCodes = ["MIROOOO", "MIROOOO10"];
-const KNOWN_VARIANTS: Record<string, { handle: string; color: string }> = {
+export const KNOWN_VARIANTS: Record<string, { handle: string; color: string }> = {
   [XPAGE_VARIANTS.x1_silver]: { handle: 'miroooo-x', color: 'Silver' },
   [XPAGE_VARIANTS.x1_grey]: { handle: 'miroooo-x', color: 'Grey' },
   [XPAGE_VARIANTS.x1_pink]: { handle: 'miroooo-x', color: 'Pink' },
@@ -27,29 +26,26 @@ const KNOWN_VARIANTS: Record<string, { handle: string; color: string }> = {
   [XPAGE_VARIANTS.x2_heads]: { handle: 'miroooo-x2-heads', color: 'Default' },
   [XPAGE_VARIANTS.gift_card]: { handle: 'miroooo-gift-card', color: 'Default' },
   [XPAGE_VARIANTS.package_protection]: { handle: 'miroooo-package-protection', color: 'Default' },
-  // Miroooo Water Flosser variants
-  'a2f69a19-e45d-48ab-9d9d-8f837f327b23': { handle: 'miroooo-water-flosser', color: 'Black 7 Nozzles' },
-  'a2f69a19-d524-4360-b333-91a4fd350f2d': { handle: 'miroooo-water-flosser', color: 'Black 4 Nozzles' },
-  'a2f69a19-c917-4de3-9d64-3db9502ee9a6': { handle: 'miroooo-water-flosser', color: 'White 7 Nozzles' },
-  'a2f69a19-b908-40c1-8214-2b6922aa4617': { handle: 'miroooo-water-flosser', color: 'White 4 Nozzles' },
+  [XPAGE_VARIANTS.flosser_black_7]: { handle: 'miroooo-water-flosser', color: 'Black' },
+  [XPAGE_VARIANTS.flosser_black_4]: { handle: 'miroooo-water-flosser', color: 'Black' },
+  [XPAGE_VARIANTS.flosser_white_7]: { handle: 'miroooo-water-flosser', color: 'White' },
+  [XPAGE_VARIANTS.flosser_white_4]: { handle: 'miroooo-water-flosser', color: 'White' },
 };
-const xpageVariantToLocal = KNOWN_VARIANTS;
 
 function resolveCheckoutLine(line: any) {
   if (!line || typeof line !== 'object') throw new Error('Invalid checkout item.');
   const requestedId = String(line.variantId || line.variant_id || '');
-  const xpageVariant = KNOWN_VARIANTS[requestedId] || xpageVariantToLocal[requestedId];
+  const xpageVariant = KNOWN_VARIANTS[requestedId];
   const inferred = xpageVariant || Object.values(PRODUCTS).flatMap((product) =>
     product.variants.map((variant) => ({ handle: product.handle, color: variant.color, id: variant.id }))
   ).find((variant) => variant.id === requestedId);
   if (!inferred) return line;
   if (line.productHandle && line.productHandle !== inferred.handle) throw new Error('Invalid checkout variant.');
   const product = PRODUCTS[inferred.handle];
-  if (!product) {
-    return { ...line, productHandle: inferred.handle, variantId: requestedId, color: inferred.color || line.color };
-  }
-  const variant = product.variants.find((item) => item.color === (inferred.color as any) || item.id === requestedId);
-  return { ...line, productHandle: product.handle, variantId: variant?.id || requestedId, color: variant?.color || inferred.color || line.color };
+  const variant = product?.variants?.find((item) => item.id === requestedId) ||
+    product?.variants?.find((item) => item.color === inferred.color) ||
+    product?.variants?.[0];
+  return { ...line, productHandle: product?.handle || inferred.handle, variantId: variant?.id || requestedId };
 }
 
 function normalizeDiscountCode(code: unknown): string {
@@ -67,9 +63,16 @@ function collectRequestedDiscountCode(body: any): string {
 
   const matched = candidates
     .map(normalizeDiscountCode)
-    .filter((code) => validDiscountCodes.includes(code));
+    .filter((code) => VALID_PROMO_CODES.includes(code));
 
-  return matched.find((c) => c === "MIROOOO10" || c === "MIROOOO") || "";
+  return matched[0] || "";
+}
+
+function isCartValidationError(error: unknown): error is Error {
+  return error instanceof Error && (
+    /^(?:Invalid checkout|An item in your cart|Replacement heads|Please select your brush-head)/.test(error.message) ||
+    /is sold out\. Please choose another color\.$/.test(error.message)
+  );
 }
 
 export async function OPTIONS() {
@@ -156,50 +159,39 @@ export async function POST(req: Request) {
       const gift = normalizeCartItems([{ productHandle: handle, variantId: '1000020710139724', quantity }], true)[0];
       canonicalCart.push({ id: `${handle}:free`, productHandle: gift.productHandle, productId: gift.productId, variantId: gift.variantId, title: gift.title, color: gift.color, quantity });
     }
-    const flosserCount = canonicalItems
-      .filter((item) => item.productHandle === 'miroooo-water-flosser' || item.productHandle === 'water-flosser')
-      .reduce((sum, item) => sum + (item.quantity || 1), 0);
-    const hasFlosser = flosserCount > 0;
-    if (hasFlosser && flosserCount !== 2) {
-      if (!canonicalCart.some((line) => line.id === 'miroooo-gift-card:free' || line.productHandle === 'miroooo-gift-card')) {
+    const requestedProtection = Boolean(
+      body?.packageProtection || body?.cart?.packageProtection || body?.protection || body?.package_protection
+    );
+    if (requestedProtection && !canonicalCart.some((line) => line.productHandle === 'miroooo-package-protection')) {
+      const protectionProduct = PRODUCTS['miroooo-package-protection'];
+      const protectionVariant = protectionProduct?.variants?.[0];
+      if (protectionProduct && protectionVariant) {
         canonicalCart.push({
-          id: 'miroooo-gift-card:free',
-          productHandle: 'miroooo-gift-card',
-          productId: 'a2f687d2-56cd-4709-95a5-e6d280070c18',
-          variantId: 'a2f687d5-32cc-427c-81f1-5d153911e592',
-          title: 'Miroooo Gift Card',
-          color: 'Default',
+          id: 'miroooo-package-protection',
+          productHandle: 'miroooo-package-protection',
+          productId: protectionProduct.plusBaseProductId || XPAGE_VARIANTS.package_protection,
+          variantId: protectionVariant.id,
+          title: protectionProduct.name,
+          color: protectionVariant.color || 'Default',
           quantity: 1,
         });
       }
     }
-    const hasProtectionAlready = canonicalCart.some(
-      (item) => item.productHandle === 'miroooo-package-protection' || item.variantId === XPAGE_VARIANTS.package_protection
-    );
-    const isGiftCardOnly = canonicalCart.length > 0 && canonicalCart.every(
-      (item) => item.productHandle === 'miroooo-gift-card' || item.variantId === XPAGE_VARIANTS.gift_card
-    );
-    const requestedProtection = Boolean(
-      flosserCount === 2 || body?.packageProtection || body?.cart?.packageProtection || body?.protection || body?.package_protection
-    );
-    if (requestedProtection && !hasProtectionAlready) {
-      canonicalCart.push({
-        id: 'miroooo-package-protection',
-        productHandle: 'miroooo-package-protection',
-        productId: 'a2f6df9e-faf7-438b-a65a-da26ee25ce03',
-        variantId: XPAGE_VARIANTS.package_protection,
-        title: 'Miroooo Package Protection',
-        color: 'Default',
-        quantity: 1,
-      });
+    let expectedUSD = totals.finalSubtotal;
+    if (requestedProtection && !canonicalItems.some((i) => i.productHandle === 'miroooo-package-protection')) {
+      expectedUSD += 3;
     }
-    const bundlePayload = totals.bundleEligible ? detectBundlePayload(canonicalCart, discountCode) : null;
+    // All storefront brush codes advertise the same 10% offer. XPage's
+    // configured native bundle is keyed by MIROOOO10.
+    const providerDiscount = discountCode ? "MIROOOO10" : "";
+    const bundlePayload = totals.bundleEligible ? detectBundlePayload(canonicalCart, providerDiscount) : null;
+    const useBundle = Boolean(bundlePayload);
     const result = await prepareUSCheckout({
       cart: canonicalCart,
       attribution,
-      expectedUSD: totals.finalSubtotal,
-      useBundle: Boolean(bundlePayload),
-      discountCode: discountCode === "MIROOOO" ? "MIROOOO10" : discountCode,
+      expectedUSD,
+      useBundle,
+      discountCode: providerDiscount,
     });
 
     return NextResponse.json(
@@ -214,7 +206,7 @@ export async function POST(req: Request) {
       { status: 200, headers: corsHeaders }
     );
   } catch (error: any) {
-    if (error instanceof Error && /^Invalid checkout/.test(error.message)) {
+    if (isCartValidationError(error)) {
       return NextResponse.json({ ok: false, code: 'INVALID_CART', error: error.message }, { status: 400, headers: corsHeaders });
     }
     if (error instanceof CheckoutQuoteError) {

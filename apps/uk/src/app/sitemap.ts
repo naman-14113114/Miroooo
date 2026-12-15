@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const BASE_URL = "https://www.trymiroooo.com";
+const BASE_URL = "https://www.miroooo.us";
 
 const routes = [
   // Homepage
@@ -13,7 +13,6 @@ const routes = [
   // Products
   ["/products/miroooo-x", "weekly", 0.9],
   ["/products/miroooo-x2", "weekly", 0.9],
-  ["/products/miroooo-water-flosser", "weekly", 0.9],
   ["/products/miroooo-x1-heads", "weekly", 0.8],
   ["/products/miroooo-x2-heads", "weekly", 0.8],
 
